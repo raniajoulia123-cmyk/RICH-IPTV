@@ -2,8 +2,8 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>ARICH IPTV — Authentification</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RICH IPTV — Authentification</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&display=swap" rel="stylesheet">
@@ -43,8 +43,8 @@ body { min-height:100%; background:var(--bg); color:var(--text); font-family:'DM
 .logo-name em { background:var(--gradient); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; font-style:normal; }
 .view { display:none; flex-direction:column; gap:20px; }
 .view.active { display:flex; animation:viewSlideIn 0.38s var(--ez) both; }
-.view.exit-left { animation:viewSlideLeft 0.28s var(--ez) both; pointer-events:none; }
-.view.exit-right { animation:viewSlideRight 0.28s var(--ez) both; pointer-events:none; }
+.view.exit-left { display:flex; animation:viewSlideLeft 0.28s var(--ez) both; pointer-events:none; }
+.view.exit-right { display:flex; animation:viewSlideRight 0.28s var(--ez) both; pointer-events:none; }
 @keyframes viewSlideIn { from { opacity:0; transform:translateX(20px); } to { opacity:1; transform:none; } }
 @keyframes viewSlideLeft { from { opacity:1; transform:none; } to { opacity:0; transform:translateX(-20px); } }
 @keyframes viewSlideRight { from { opacity:1; transform:none; } to { opacity:0; transform:translateX(20px); } }
@@ -57,8 +57,6 @@ input[type="email"], input[type="password"], input[type="text"] { width:100%; pa
 input::placeholder { color:var(--text-muted); }
 input:focus { border-color:rgba(124,143,255,0.55); box-shadow:0 0 0 3.5px rgba(124,143,255,0.14); background:rgba(255,255,255,0.065); }
 input.has-icon { padding-right:46px; }
-input.err { border-color:rgba(255,107,138,0.55); }
-input.err:focus { box-shadow:0 0 0 3.5px rgba(255,107,138,0.13); }
 .eye { position:absolute; right:14px; top:50%; transform:translateY(-50%); background:none; border:none; cursor:pointer; color:var(--text-muted); padding:3px; display:flex; align-items:center; justify-content:center; transition:color 0.2s; line-height:1; }
 .eye:hover { color:var(--text); }
 .forgot { text-align:right; }
@@ -92,7 +90,6 @@ input.err:focus { box-shadow:0 0 0 3.5px rgba(255,107,138,0.13); }
 .form-footer { display:flex; justify-content:center; align-items:center; gap:6px; font-size:14px; color:var(--text-sub); }
 .g-svg { width:18px; height:18px; flex-shrink:0; }
 
-/* ══════ REDIRECT OVERLAY ══════ */
 .redirect-overlay { display:none; position:fixed; inset:0; z-index:100; background:var(--bg); flex-direction:column; align-items:center; justify-content:center; gap:24px; text-align:center; padding:24px; }
 .redirect-overlay.show { display:flex; animation:cardIn 0.4s var(--ez) both; }
 .redirect-icon { width:72px; height:72px; border-radius:50%; background:linear-gradient(135deg,rgba(54,217,160,0.2),rgba(54,217,160,0.05)); border:2px solid rgba(54,217,160,0.4); display:flex; align-items:center; justify-content:center; font-size:32px; animation:popIn 0.5s var(--ez-spring) 0.2s both; }
@@ -103,7 +100,6 @@ input.err:focus { box-shadow:0 0 0 3.5px rgba(255,107,138,0.13); }
 .redirect-loader-bar { height:100%; background:var(--gradient); border-radius:2px; animation:loaderProg 2.2s var(--ez) forwards; }
 @keyframes loaderProg { from { width:0; } to { width:100%; } }
 .btn-open-app { max-width:240px; margin-top:4px; display:none; }
-
 @keyframes upFade { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:none; } }
 </style>
 </head>
@@ -116,11 +112,10 @@ input.err:focus { box-shadow:0 0 0 3.5px rgba(255,107,138,0.13); }
 </div>
 <div class="grain"></div>
 
-<!-- ══════ OVERLAY affiché après connexion Google réussie ══════ -->
 <div class="redirect-overlay" id="redirect-overlay">
   <div class="redirect-icon">✓</div>
   <div class="redirect-title">Connexion réussie !</div>
-  <div class="redirect-sub" id="redirect-sub">Retour vers l'application ARICH IPTV…</div>
+  <div class="redirect-sub" id="redirect-sub">Retour vers l'application RICH IPTV…</div>
   <div class="redirect-loader"><div class="redirect-loader-bar"></div></div>
   <button class="btn btn-primary btn-open-app" id="btn-open-app" onclick="openApp()">
     <span>Ouvrir l'application</span>
@@ -129,17 +124,16 @@ input.err:focus { box-shadow:0 0 0 3.5px rgba(255,107,138,0.13); }
 
 <div class="page" id="main-page">
   <div class="card">
-
     <div class="logo">
-      <div class="logo-gem">A</div>
-      <div class="logo-name"><em>ARICH</em> IPTV</div>
+      <div class="logo-gem">R</div>
+      <div class="logo-name"><em>RICH</em> IPTV</div>
     </div>
 
-    <!-- ══════ LOGIN ══════ -->
+    <!-- LOGIN -->
     <div class="view active" id="view-login">
       <div class="view-head">
         <h1>Bon retour 👋</h1>
-        <p class="sub">Connectez-vous pour accéder à vos playlists.</p>
+        <p class="sub">Connectez-vous à RICH IPTV pour accéder à vos playlists.</p>
       </div>
       <div class="msg-slot"><div class="msg" id="login-msg"></div></div>
       <button class="btn btn-ghost" id="btn-google" onclick="loginGoogle()">
@@ -176,11 +170,11 @@ input.err:focus { box-shadow:0 0 0 3.5px rgba(255,107,138,0.13); }
       </div>
     </div>
 
-    <!-- ══════ SIGNUP ══════ -->
+    <!-- SIGNUP -->
     <div class="view" id="view-signup">
       <div class="view-head">
         <h1>Créer un compte ✨</h1>
-        <p class="sub">Rejoignez ARICH IPTV et gérez vos playlists.</p>
+        <p class="sub">Rejoignez RICH IPTV et gérez vos playlists.</p>
       </div>
       <div class="msg-slot"><div class="msg" id="signup-msg"></div></div>
       <button class="btn btn-ghost" onclick="loginGoogle()">
@@ -227,7 +221,7 @@ input.err:focus { box-shadow:0 0 0 3.5px rgba(255,107,138,0.13); }
       </div>
     </div>
 
-    <!-- ══════ FORGOT ══════ -->
+    <!-- FORGOT -->
     <div class="view" id="view-forgot">
       <div class="view-head">
         <h1>Mot de passe oublié 🔑</h1>
@@ -247,7 +241,7 @@ input.err:focus { box-shadow:0 0 0 3.5px rgba(255,107,138,0.13); }
       </div>
     </div>
 
-    <!-- ══════ RESET ══════ -->
+    <!-- RESET -->
     <div class="view" id="view-reset">
       <div class="view-head">
         <h1>Nouveau mot de passe 🛡️</h1>
@@ -281,49 +275,56 @@ input.err:focus { box-shadow:0 0 0 3.5px rgba(255,107,138,0.13); }
         <span class="blbl">Mettre à jour</span>
       </button>
     </div>
-
   </div>
 </div>
 
 <script>
-/* ════════════════════════════ CONFIG ════════════════════════════════════ */
 const SUPABASE_URL  = 'https://aynucieohuowgkwyftiy.supabase.co';
 const SUPABASE_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImF5bnVjaWVvaHVvd2drd3lmdGl5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzIyOTIxMDMsImV4cCI6MjA4Nzg2ODEwM30.H43CVcyzEuYBQfBIlkn16r5uk768isHr4DeLduo1ETk';
 
-const THIS_PAGE_URL = 'https://arich.fr/auth.html';
-const APP_DEEP_LINK = 'com.arich.iptv://auth-callback';
-const WEB_REDIRECT  = 'https://arich.fr/manage-playlist.html';
+const THIS_PAGE_URL = window.location.origin + window.location.pathname;
+const APP_DEEP_LINK = 'com.rich.iptv://auth-callback';
+const WEB_REDIRECT  = 'https://devhertox.github.io/rich_iptv/manage-playlist.html';
+const APP_FLAG_KEY  = 'rich_from_app';
+
+const INITIAL_HASH   = window.location.hash   || '';
+const INITIAL_SEARCH = window.location.search || '';
+let cachedSession    = null;
+let redirectedOnce   = false;
 
 const { createClient } = supabase;
-const sb = createClient(SUPABASE_URL, SUPABASE_ANON);
+const sb = createClient(SUPABASE_URL, SUPABASE_ANON, {
+  auth: { flowType: 'implicit', detectSessionInUrl: true, persistSession: true }
+});
 
-/* ════════════════════════════ HELPERS ═══════════════════════════════════ */
 function isAndroid() {
   return /android/i.test(navigator.userAgent);
 }
 
-/**
- * ✅ FIX PRINCIPAL
- * Construit le deep link en transmettant TOUS les paramètres Supabase
- * (access_token, refresh_token, type, etc.) présents dans le hash ou la query.
- *
- * AVANT (cassé) :
- *   window.location.href = 'com.arich.iptv://auth-callback'
- *   → Flutter reçoit une URL vide, pas de token, pas de session.
- *
- * APRÈS (corrigé) :
- *   window.location.href = 'com.arich.iptv://auth-callback#access_token=xxx&...'
- *   → Flutter reçoit le token complet, Supabase SDK établit la session.
- */
-function buildAppDeepLink() {
-  const hash   = window.location.hash   || '';   // #access_token=xxx&...
-  const search = window.location.search || '';   // ?code=xxx (PKCE fallback)
-  // Priorité au hash (implicit flow), fallback sur query string (PKCE)
-  return APP_DEEP_LINK + (hash || search);
+async function buildAppDeepLink(sessionOverride = null) {
+  if (INITIAL_HASH && INITIAL_HASH.includes('access_token')) {
+    return APP_DEEP_LINK + INITIAL_HASH;
+  }
+  const session = sessionOverride || cachedSession || (await sb.auth.getSession()).data?.session;
+  if (session?.access_token) {
+    const params = new URLSearchParams({
+      access_token: session.access_token,
+      refresh_token: session.refresh_token || '',
+      token_type: 'bearer',
+      type: 'oauth'
+    });
+    return `${APP_DEEP_LINK}#${params.toString()}`;
+  }
+  if (INITIAL_SEARCH && INITIAL_SEARCH.includes('code=')) {
+    return APP_DEEP_LINK + INITIAL_SEARCH;
+  }
+  return APP_DEEP_LINK;
 }
 
-/* ════════════════════════════ REDIRECT LOGIC ════════════════════════════ */
-function redirectAfterAuth() {
+async function redirectAfterAuth(sessionOverride = null) {
+  if (redirectedOnce) return;
+  redirectedOnce = true;
+
   const overlay = document.getElementById('redirect-overlay');
   const page    = document.getElementById('main-page');
   const sub     = document.getElementById('redirect-sub');
@@ -331,95 +332,82 @@ function redirectAfterAuth() {
   if (overlay) overlay.classList.add('show');
   if (page)    page.style.display = 'none';
 
-  if (isAndroid() || sessionStorage.getItem('arich_from_app') === '1') {
-    if (sub) sub.textContent = "Retour vers l'application ARICH IPTV…";
-
-    // ✅ FIX : on passe le deep link AVEC les tokens
-    const deepLink = buildAppDeepLink();
-    console.log('[auth] Redirecting to app:', deepLink.substring(0, 80) + '...');
-
-    setTimeout(() => {
-      window.location.href = deepLink;
-    }, 600);
-
-    // Bouton manuel si l'app ne s'ouvre pas
+  const fromApp = isAndroid() || sessionStorage.getItem(APP_FLAG_KEY) === '1';
+  if (fromApp) {
+    if (sub) sub.textContent = "Retour vers l'application RICH IPTV…";
+    const deepLink = await buildAppDeepLink(sessionOverride);
+    setTimeout(() => { window.location.href = deepLink; }, 500);
     setTimeout(() => {
       const btn = document.getElementById('btn-open-app');
       if (btn) btn.style.display = 'flex';
       if (sub) sub.textContent = "L'app ne s'est pas ouverte automatiquement ?";
-    }, 2800);
-
+    }, 2600);
   } else {
-    if (sub) sub.textContent = "Redirection vers votre espace…";
-    setTimeout(() => { window.location.href = WEB_REDIRECT; }, 1500);
+    if (sub) sub.textContent = "Redirection vers votre espace RICH IPTV…";
+    setTimeout(() => { window.location.href = WEB_REDIRECT; }, 1200);
   }
 }
 
-// Bouton manuel "Ouvrir l'application"
-function openApp() {
-  window.location.href = buildAppDeepLink();
+async function openApp() {
+  window.location.href = await buildAppDeepLink();
 }
 
-/* ════════════════════════════ SESSION CHECK ═════════════════════════════ */
 async function checkSession() {
-  const hash   = window.location.hash;
-  const search = window.location.search;
-
-  // Cas reset mot de passe
-  if (hash && hash.includes('type=recovery')) {
+  if (INITIAL_HASH.includes('type=recovery')) {
     showView('reset');
     return;
   }
-
-  // Cas OAuth callback : hash avec access_token (implicit) ou query avec code (PKCE)
-  const hasToken = (hash && hash.includes('access_token')) ||
-                   (search && search.includes('code='));
-
-  if (hasToken) {
-    // Laisser le SDK parser le hash/query et établir la session
-    await new Promise(r => setTimeout(r, 500));
-    const { data: { session } } = await sb.auth.getSession();
-    if (session) {
-      redirectAfterAuth();
-      return;
-    }
+  const { data: { session } } = await sb.auth.getSession();
+  if (session) {
+    cachedSession = session;
+    await redirectAfterAuth(session);
   }
 }
 
-/* ════════════════════════════ AUTH STATE LISTENER ═══════════════════════ */
 sb.auth.onAuthStateChange((event, session) => {
-  if (event === 'SIGNED_IN' && session) {
-    if (currentView !== 'reset') redirectAfterAuth();
+  if (session) cachedSession = session;
+  if (event === 'SIGNED_IN' && session && currentView !== 'reset') {
+    redirectAfterAuth(session);
   }
   if (event === 'PASSWORD_RECOVERY') {
     showView('reset');
   }
 });
 
-/* ════════════════════════════ VIEW TRANSITIONS ══════════════════════════ */
 let currentView = 'login';
 function goView(from, to, dir = 'forward') {
   const fromEl = document.getElementById('view-' + from);
   const toEl   = document.getElementById('view-' + to);
-  clearMsg(from); clearMsg(to);
-  fromEl.classList.add(dir === 'back' ? 'exit-right' : 'exit-left');
-  fromEl.addEventListener('animationend', () => {
-    fromEl.classList.remove('active','exit-left','exit-right');
+  if (!fromEl || !toEl || from === to) return;
+  clearMsg(from);
+  clearMsg(to);
+  currentView = to;
+
+  let done = false;
+  const finish = () => {
+    if (done) return;
+    done = true;
+    fromEl.classList.remove('active', 'exit-left', 'exit-right');
     toEl.classList.add('active');
-    currentView = to;
     const inp = toEl.querySelector('input');
     if (inp) setTimeout(() => inp.focus(), 80);
-  }, { once: true });
+  };
+
+  fromEl.classList.add(dir === 'back' ? 'exit-right' : 'exit-left');
+  fromEl.addEventListener('animationend', finish, { once: true });
+  setTimeout(finish, 360);
 }
+
 function showView(name) {
   ['login','signup','forgot','reset'].forEach(v => {
-    document.getElementById('view-'+v).classList.remove('active','exit-left','exit-right');
+    const el = document.getElementById('view-' + v);
+    if (el) el.classList.remove('active','exit-left','exit-right');
   });
-  document.getElementById('view-'+name).classList.add('active');
+  const target = document.getElementById('view-' + name);
+  if (target) target.classList.add('active');
   currentView = name;
 }
 
-/* ════════════════════════════ MESSAGES ══════════════════════════════════ */
 function showMsg(id, text, type='error') {
   const el = document.getElementById(id+'-msg');
   if (!el) return;
@@ -429,15 +417,11 @@ function clearMsg(id) {
   const el = document.getElementById(id+'-msg');
   if (el) { el.className='msg'; el.textContent=''; }
 }
-
-/* ════════════════════════════ BUTTON LOADING ════════════════════════════ */
 function setLoading(btnId, on) {
   const btn = document.getElementById(btnId);
   if (!btn) return;
   btn.disabled = on; btn.classList.toggle('loading', on);
 }
-
-/* ════════════════════════════ UTILS ════════════════════════════════════ */
 function togglePw(inputId, btn) {
   const inp = document.getElementById(inputId);
   const hidden = inp.type === 'password';
@@ -473,9 +457,8 @@ function translateError(msg) {
   return msg;
 }
 
-/* ════════════════════════════ AUTH ACTIONS ══════════════════════════════ */
 async function loginGoogle() {
-  if (isAndroid()) sessionStorage.setItem('arich_from_app', '1');
+  if (isAndroid()) sessionStorage.setItem(APP_FLAG_KEY, '1');
   const btns = document.querySelectorAll('#btn-google, .btn-ghost');
   btns.forEach(b => { b.disabled=true; b.classList.add('loading'); });
   const { error } = await sb.auth.signInWithOAuth({
@@ -500,7 +483,10 @@ async function doLogin() {
   const { data, error } = await sb.auth.signInWithPassword({ email, password: pw });
   setLoading('btn-login', false);
   if (error) { showMsg('login', translateError(error.message)); return; }
-  if (data.session) redirectAfterAuth();
+  if (data.session) {
+    cachedSession = data.session;
+    await redirectAfterAuth(data.session);
+  }
 }
 
 async function doSignup() {
@@ -519,7 +505,10 @@ async function doSignup() {
     showMsg('signup','📬 Un email de confirmation a été envoyé. Vérifiez votre boîte mail !','success');
     return;
   }
-  if (data.session) redirectAfterAuth();
+  if (data.session) {
+    cachedSession = data.session;
+    await redirectAfterAuth(data.session);
+  }
 }
 
 async function doForgot() {
@@ -545,10 +534,9 @@ async function doReset() {
   setLoading('btn-reset', false);
   if (error) { showMsg('reset', translateError(error.message)); return; }
   showMsg('reset','🎉 Mot de passe mis à jour ! Redirection…','success');
-  setTimeout(redirectAfterAuth, 1800);
+  setTimeout(() => redirectAfterAuth(), 1800);
 }
 
-/* ════════════════════════════ KEYBOARD ══════════════════════════════════ */
 document.addEventListener('keydown', e => {
   if (e.key!=='Enter') return;
   if (currentView==='login')  doLogin();
@@ -557,7 +545,6 @@ document.addEventListener('keydown', e => {
   if (currentView==='reset')  doReset();
 });
 
-/* ════════════════════════════ INIT ══════════════════════════════════════ */
 checkSession();
 </script>
 </body>
