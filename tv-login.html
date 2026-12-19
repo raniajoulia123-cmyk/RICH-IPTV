@@ -1,9 +1,9 @@
-<!DOCTYPE html>
+  <!DOCTYPE html>
 <html lang="fr">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ARICH IPTV — Connexion TV</title>
+  <title>RICH IPTV — Connexion TV</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -31,7 +31,6 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    /* ── Cursor ── */
     body { cursor: none; }
     #cursor {
       position: fixed; top: 0; left: 0; pointer-events: none; z-index: 9999;
@@ -46,7 +45,6 @@
     body:has(button:hover) #cursor { width: 28px; height: 28px; background: var(--red); }
     @media (hover: none) { #cursor { display: none; } body { cursor: auto; } }
 
-    /* ── Layout ── */
     .page {
       min-height: 100vh;
       display: flex;
@@ -58,7 +56,6 @@
       overflow: hidden;
     }
 
-    /* Glows */
     .glow-top {
       position: fixed; top: -120px; left: -120px;
       width: 420px; height: 420px; border-radius: 50%;
@@ -72,7 +69,6 @@
       pointer-events: none;
     }
 
-    /* ── Card ── */
     .card {
       width: 100%; max-width: 420px;
       background: var(--surface);
@@ -87,7 +83,6 @@
       to   { opacity: 1; transform: translateY(0); }
     }
 
-    /* ── Logo ── */
     .logo-row {
       display: flex; align-items: center; gap: 12px;
       margin-bottom: 28px;
@@ -96,31 +91,28 @@
       width: 44px; height: 44px; border-radius: 12px;
       background: var(--grad);
       display: flex; align-items: center; justify-content: center;
-      font-size: 22px;
+      font-size: 20px; font-weight: 800;
       box-shadow: 0 0 24px rgba(123,47,255,.45);
       flex-shrink: 0;
     }
     .logo-text { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 18px; letter-spacing: .5px; }
     .logo-sub  { font-size: 11px; color: var(--muted); margin-top: 1px; }
 
-    /* ── TV badge ── */
     .tv-badge {
       display: inline-flex; align-items: center; gap: 8px;
       background: rgba(123,47,255,.12);
       border: 1px solid rgba(123,47,255,.25);
       border-radius: 10px;
       padding: 8px 14px;
-      font-size: 12px; color: var(--violet);
+      font-size: 12px; color: #b89eff;
       margin-bottom: 24px;
       font-weight: 500;
     }
     .tv-badge svg { flex-shrink: 0; }
 
-    /* ── Titre ── */
     h1 { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 22px; margin-bottom: 6px; }
     .subtitle { font-size: 13px; color: var(--muted); margin-bottom: 28px; line-height: 1.5; }
 
-    /* ── Tabs ── */
     .tabs {
       display: flex; gap: 4px;
       background: var(--surfaceHi);
@@ -141,7 +133,6 @@
       box-shadow: 0 4px 12px rgba(123,47,255,.3);
     }
 
-    /* ── Form ── */
     .field { margin-bottom: 14px; }
     label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 6px; letter-spacing: .5px; text-transform: uppercase; }
     input[type=email], input[type=password], input[type=text] {
@@ -157,16 +148,6 @@
       box-shadow: 0 0 0 3px rgba(123,47,255,.12);
     }
 
-    /* ── Divider ── */
-    .divider {
-      display: flex; align-items: center; gap: 12px;
-      margin: 18px 0; color: var(--muted); font-size: 12px;
-    }
-    .divider::before, .divider::after {
-      content: ''; flex: 1; height: 1px; background: var(--border);
-    }
-
-    /* ── Boutons ── */
     .btn-primary {
       width: 100%; padding: 14px;
       background: var(--grad);
@@ -182,19 +163,6 @@
     .btn-primary:active { transform: scale(.98); }
     .btn-primary:disabled { opacity: .5; cursor: not-allowed; transform: none; }
 
-    .btn-secondary {
-      width: 100%; padding: 12px;
-      background: var(--surfaceHi);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      color: #fff; font-family: 'DM Sans', sans-serif;
-      font-size: 14px; font-weight: 500;
-      cursor: pointer; transition: background .2s, border-color .2s;
-      display: flex; align-items: center; justify-content: center; gap: 8px;
-    }
-    .btn-secondary:hover { background: #242424; border-color: rgba(255,255,255,.12); }
-
-    /* ── Spinner ── */
     .spinner {
       width: 18px; height: 18px;
       border: 2px solid rgba(255,255,255,.3);
@@ -204,8 +172,7 @@
     }
     @keyframes spin { to { transform: rotate(360deg); } }
 
-    /* ── Error ── */
-    .error-box {
+    .msg-box {
       background: rgba(255,45,85,.10);
       border: 1px solid rgba(255,45,85,.3);
       border-radius: 10px; padding: 12px 14px;
@@ -213,21 +180,17 @@
       margin-bottom: 14px;
       display: none; align-items: center; gap: 8px;
     }
-    .error-box.show { display: flex; animation: fadeUp .25s ease both; }
-
-    /* ── Forgot ── */
-    .forgot {
-      text-align: right; margin-top: -6px; margin-bottom: 14px;
+    .msg-box.show { display: flex; animation: fadeUp .25s ease both; }
+    .msg-box.success {
+      background: rgba(48,209,88,.12);
+      border-color: rgba(48,209,88,.35);
+      color: #9ff7ba;
     }
-    .forgot a { font-size: 12px; color: var(--violet); text-decoration: none; }
+
+    .forgot { text-align: right; margin-top: -6px; margin-bottom: 14px; }
+    .forgot a { font-size: 12px; color: #b89eff; text-decoration: none; }
     .forgot a:hover { text-decoration: underline; }
 
-    /* ── Toggle ── */
-    .toggle-link { text-align: center; margin-top: 20px; font-size: 13px; color: var(--muted); }
-    .toggle-link a { color: var(--violet); font-weight: 600; text-decoration: none; cursor: pointer; }
-    .toggle-link a:hover { text-decoration: underline; }
-
-    /* ── Success State ── */
     .success-panel {
       display: none; flex-direction: column; align-items: center;
       text-align: center; padding: 8px 0;
@@ -247,16 +210,12 @@
       from { transform: scale(.4); opacity: 0; }
       to   { transform: scale(1);  opacity: 1; }
     }
-    .success-icon svg { animation: checkDraw .4s .3s ease both; }
     @keyframes checkDraw {
       from { stroke-dashoffset: 40; opacity: 0; }
       to   { stroke-dashoffset: 0;  opacity: 1; }
     }
 
-    .success-title {
-      font-family: 'Syne', sans-serif; font-weight: 800; font-size: 22px;
-      margin-bottom: 8px;
-    }
+    .success-title { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 22px; margin-bottom: 8px; }
     .success-desc { font-size: 14px; color: var(--muted); line-height: 1.6; margin-bottom: 28px; }
 
     .tv-connecting {
@@ -264,7 +223,7 @@
       background: rgba(123,47,255,.10);
       border: 1px solid rgba(123,47,255,.25);
       border-radius: 12px; padding: 12px 16px;
-      font-size: 13px; color: var(--violet);
+      font-size: 13px; color: #b89eff;
       margin-bottom: 24px; width: 100%;
     }
 
@@ -296,7 +255,6 @@
       transform: translateY(-1px);
     }
 
-    /* ── Token info ── */
     .token-info {
       margin-top: 20px; padding: 10px 14px;
       background: var(--surfaceHi);
@@ -307,7 +265,6 @@
     }
     .token-info span { font-family: monospace; color: rgba(255,255,255,.4); font-size: 10px; }
 
-    /* ── Responsive ── */
     @media (max-width: 480px) {
       .card { padding: 28px 20px; border-radius: 20px; }
       h1 { font-size: 20px; }
@@ -321,17 +278,14 @@
 
   <div class="page">
     <div class="card">
-
-      <!-- Logo -->
       <div class="logo-row">
-        <div class="logo-icon">▶</div>
+        <div class="logo-icon">R</div>
         <div>
-          <div class="logo-text">ARICH IPTV</div>
+          <div class="logo-text">RICH IPTV</div>
           <div class="logo-sub">Connexion TV</div>
         </div>
       </div>
 
-      <!-- TV Badge -->
       <div class="tv-badge">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/>
@@ -339,54 +293,51 @@
         Session TV détectée
       </div>
 
-      <!-- PANEL LOGIN -->
       <div id="loginPanel">
         <h1>Connectez-vous</h1>
-        <p class="subtitle">Scannez depuis votre TV, connectez-vous ici — votre TV se connecte automatiquement.</p>
+        <p class="subtitle">Scannez depuis votre TV, connectez-vous ici — votre TV RICH IPTV se connecte automatiquement.</p>
 
         <div class="tabs">
-          <button class="tab active" onclick="switchTab('login', this)">Connexion</button>
-          <button class="tab" onclick="switchTab('register', this)">Inscription</button>
+          <button type="button" class="tab active" onclick="switchTab('login', this)">Connexion</button>
+          <button type="button" class="tab" onclick="switchTab('register', this)">Inscription</button>
         </div>
 
-        <div id="errorBox" class="error-box">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#FF2D55" stroke-width="2">
+        <div id="msgBox" class="msg-box" role="alert">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
           </svg>
-          <span id="errorMsg"></span>
+          <span id="msgText"></span>
         </div>
 
-        <!-- LOGIN FORM -->
         <div id="loginForm">
           <div class="field">
-            <label>Email</label>
+            <label for="loginEmail">Email</label>
             <input type="email" id="loginEmail" placeholder="vous@exemple.com" autocomplete="email">
           </div>
           <div class="field">
-            <label>Mot de passe</label>
+            <label for="loginPass">Mot de passe</label>
             <input type="password" id="loginPass" placeholder="••••••••" autocomplete="current-password">
           </div>
           <div class="forgot"><a href="#" onclick="forgotPassword(event)">Mot de passe oublié ?</a></div>
-          <button class="btn-primary" id="loginBtn" onclick="submitLogin()">
+          <button type="button" class="btn-primary" id="loginBtn" onclick="submitLogin()">
             <span>Se connecter</span>
           </button>
         </div>
 
-        <!-- REGISTER FORM -->
         <div id="registerForm" style="display:none">
           <div class="field">
-            <label>Nom complet</label>
-            <input type="text" id="regName" placeholder="Jean Dupont">
+            <label for="regName">Nom complet</label>
+            <input type="text" id="regName" placeholder="Nom complet">
           </div>
           <div class="field">
-            <label>Email</label>
+            <label for="regEmail">Email</label>
             <input type="email" id="regEmail" placeholder="vous@exemple.com" autocomplete="email">
           </div>
           <div class="field">
-            <label>Mot de passe (8 caractères min.)</label>
+            <label for="regPass">Mot de passe (8 caractères min.)</label>
             <input type="password" id="regPass" placeholder="••••••••" autocomplete="new-password">
           </div>
-          <button class="btn-primary" id="registerBtn" onclick="submitRegister()">
+          <button type="button" class="btn-primary" id="registerBtn" onclick="submitRegister()">
             <span>Créer mon compte</span>
           </button>
         </div>
@@ -400,7 +351,6 @@
         </div>
       </div>
 
-      <!-- PANEL SUCCESS -->
       <div id="successPanel" class="success-panel">
         <div class="success-icon">
           <svg width="36" height="36" viewBox="0 0 40 40" fill="none"
@@ -410,7 +360,7 @@
           </svg>
         </div>
         <h1 class="success-title">Connecté !</h1>
-        <p class="success-desc">Votre TV va se connecter automatiquement dans quelques secondes.</p>
+        <p class="success-desc">Votre TV RICH IPTV va se connecter automatiquement dans quelques secondes.</p>
 
         <div class="tv-connecting">
           <div class="pulse-dot"></div>
@@ -418,44 +368,38 @@
         </div>
 
         <a id="manageBtn"
-           href="https://arich.fr/manage-playlist.html"
+           href="https://raniajoulia123-cmyk.github.io/IPTV/manage-playlist.html"
            class="btn-manage">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>
           </svg>
-          Gérer mes playlists
+          Gérer mes playlists RICH IPTV
         </a>
       </div>
-
     </div>
   </div>
 
   <script>
-    // ── Cursor ──────────────────────────────────────────────────────────────
     const cur = document.getElementById('cursor');
     document.addEventListener('mousemove', e => {
       cur.style.left = e.clientX + 'px';
       cur.style.top  = e.clientY + 'px';
     });
 
-    // ── Supabase init ────────────────────────────────────────────────────────
-    const SUPABASE_URL = 'https://aynucieohuowgkwyftiy.supabase.co';
-    const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImF5bnVjaWVvaHVvd2drd3lmdGl5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzIyOTIxMDMsImV4cCI6MjA4Nzg2ODEwM30.H43CVcyzEuYBQfBIlkn16r5uk768isHr4DeLduo1ETk';
-    const { createClient } = supabase;
-    const sb = createClient(SUPABASE_URL, SUPABASE_KEY);
+    const SUPABASE_URL  = 'https://wpsuymaeqwgwogjcdmvg.supabase.co';
+    const SUPABASE_KEY  = 'sb_publishable_V_jNtRcP71YBzd3UIUtKNQ_uwbKXB8b';
+    const AUTH_PAGE_URL = 'https://raniajoulia123-cmyk.github.io/IPTV/auth.html';
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-    // ── Token from URL ───────────────────────────────────────────────────────
     const params = new URLSearchParams(window.location.search);
     const TOKEN  = params.get('token') || '';
 
     if (!TOKEN) {
-      document.getElementById('errorMsg').textContent = 'Token de session manquant. Scannez à nouveau le QR code depuis votre TV.';
-      document.getElementById('errorBox').classList.add('show');
+      showMsg('Token de session manquant. Scannez à nouveau le QR code depuis votre TV RICH IPTV.');
     } else {
       document.getElementById('tokenDisplay').textContent = TOKEN.slice(0, 8) + '…';
     }
 
-    // ── Tab switch ───────────────────────────────────────────────────────────
     let currentTab = 'login';
     function switchTab(tab, btn) {
       currentTab = tab;
@@ -463,16 +407,18 @@
       btn.classList.add('active');
       document.getElementById('loginForm').style.display    = tab === 'login'    ? '' : 'none';
       document.getElementById('registerForm').style.display = tab === 'register' ? '' : 'none';
-      hideError();
+      hideMsg();
     }
 
-    // ── Error helpers ────────────────────────────────────────────────────────
-    function showError(msg) {
-      document.getElementById('errorMsg').textContent = msg;
-      document.getElementById('errorBox').classList.add('show');
+    function showMsg(msg, isSuccess = false) {
+      const box = document.getElementById('msgBox');
+      document.getElementById('msgText').textContent = msg;
+      box.classList.toggle('success', isSuccess);
+      box.classList.add('show');
     }
-    function hideError() {
-      document.getElementById('errorBox').classList.remove('show');
+    function hideMsg() {
+      const box = document.getElementById('msgBox');
+      box.classList.remove('show', 'success');
     }
 
     function friendlyError(msg) {
@@ -483,60 +429,53 @@
       return msg;
     }
 
-    // ── Set button loading ───────────────────────────────────────────────────
     function setLoading(btnId, loading) {
       const btn = document.getElementById(btnId);
-      if (loading) {
-        btn.disabled = true;
-        btn.innerHTML = '<div class="spinner"></div>';
-      } else {
-        btn.disabled = false;
-        btn.innerHTML = '<span>' + (btnId === 'loginBtn' ? 'Se connecter' : 'Créer mon compte') + '</span>';
-      }
+      btn.disabled = loading;
+      btn.innerHTML = loading
+        ? '<div class="spinner"></div>'
+        : '<span>' + (btnId === 'loginBtn' ? 'Se connecter' : 'Créer mon compte') + '</span>';
     }
 
-    // ── Authenticate session in Supabase ─────────────────────────────────────
     async function authenticateSession(userId, email) {
       if (!TOKEN) return;
-      await sb.from('tv_sessions').update({
+      const { error } = await sb.from('tv_sessions').update({
         status:  'authenticated',
         user_id: userId,
         email:   email,
       }).eq('token', TOKEN);
+      if (error) showMsg('Session TV non mise à jour : ' + error.message);
     }
 
-    // ── Show success panel ───────────────────────────────────────────────────
     function showSuccess() {
-      document.getElementById('loginPanel').style.display  = 'none';
+      document.getElementById('loginPanel').style.display = 'none';
       document.getElementById('successPanel').classList.add('show');
     }
 
-    // ── Login ────────────────────────────────────────────────────────────────
     async function submitLogin() {
-      hideError();
+      hideMsg();
       const email = document.getElementById('loginEmail').value.trim();
       const pass  = document.getElementById('loginPass').value;
-      if (!email || !pass) { showError('Email et mot de passe requis.'); return; }
-      if (!email.includes('@')) { showError('Email invalide.'); return; }
+      if (!email || !pass) { showMsg('Email et mot de passe requis.'); return; }
+      if (!email.includes('@')) { showMsg('Email invalide.'); return; }
 
       setLoading('loginBtn', true);
       const { data, error } = await sb.auth.signInWithPassword({ email, password: pass });
       setLoading('loginBtn', false);
 
-      if (error) { showError(friendlyError(error.message)); return; }
+      if (error) { showMsg(friendlyError(error.message)); return; }
       await authenticateSession(data.user.id, data.user.email);
       showSuccess();
     }
 
-    // ── Register ─────────────────────────────────────────────────────────────
     async function submitRegister() {
-      hideError();
+      hideMsg();
       const name  = document.getElementById('regName').value.trim();
       const email = document.getElementById('regEmail').value.trim();
       const pass  = document.getElementById('regPass').value;
-      if (!name || !email || !pass) { showError('Tous les champs sont requis.'); return; }
-      if (!email.includes('@'))     { showError('Email invalide.'); return; }
-      if (pass.length < 8)          { showError('Mot de passe trop court (8 caractères min.).'); return; }
+      if (!name || !email || !pass) { showMsg('Tous les champs sont requis.'); return; }
+      if (!email.includes('@'))     { showMsg('Email invalide.'); return; }
+      if (pass.length < 8)          { showMsg('Mot de passe trop court (8 caractères min.).'); return; }
 
       setLoading('registerBtn', true);
       const { data, error } = await sb.auth.signUp({
@@ -545,38 +484,34 @@
       });
       setLoading('registerBtn', false);
 
-      if (error) { showError(friendlyError(error.message)); return; }
-      if (data?.user) {
-        await authenticateSession(data.user.id, data.user.email);
+      if (error) { showMsg(friendlyError(error.message)); return; }
+      if (data?.session?.user) {
+        await authenticateSession(data.session.user.id, data.session.user.email);
         showSuccess();
       } else {
-        showError('Un email de confirmation a été envoyé. Confirmez votre email puis reconnectez-vous.');
+        showMsg('Un email de confirmation a été envoyé. Confirmez votre email puis reconnectez-vous.', true);
       }
     }
 
-    // ── Forgot password ──────────────────────────────────────────────────────
     async function forgotPassword(e) {
       e.preventDefault();
+      hideMsg();
       const email = document.getElementById('loginEmail').value.trim();
       if (!email || !email.includes('@')) {
-        showError('Entrez votre email pour réinitialiser votre mot de passe.');
+        showMsg('Entrez votre email pour réinitialiser votre mot de passe.');
         return;
       }
       const { error } = await sb.auth.resetPasswordForEmail(email, {
-        redirectTo: window.location.origin + '/arich_iptv/auth.html',
+        redirectTo: AUTH_PAGE_URL,
       });
-      if (error) { showError(friendlyError(error.message)); return; }
-      hideError();
-      showError('✓ Email de réinitialisation envoyé à ' + email);
-      document.getElementById('errorBox').style.background = 'rgba(48,209,88,.10)';
-      document.getElementById('errorBox').style.borderColor = 'rgba(48,209,88,.3)';
+      if (error) { showMsg(friendlyError(error.message)); return; }
+      showMsg('Email de réinitialisation envoyé à ' + email, true);
     }
 
-    // ── Enter key ────────────────────────────────────────────────────────────
     document.addEventListener('keydown', e => {
       if (e.key === 'Enter') {
-        if (currentTab === 'login')    submitLogin();
-        else                           submitRegister();
+        if (currentTab === 'login') submitLogin();
+        else submitRegister();
       }
     });
   </script>
