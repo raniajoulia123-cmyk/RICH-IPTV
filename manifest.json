@@ -1,12 +1,13 @@
 {
-    "name": "iptv_player",
-    "short_name": "iptv_player",
-    "start_url": ".",
+    "name": "RICH IPTV",
+    "short_name": "RICH IPTV",
+    "start_url": "./",
+    "scope": "./",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
-    "orientation": "portrait-primary",
+    "background_color": "#050709",
+    "theme_color": "#7B2FFF",
+    "description": "RICH IPTV — Lecteur IPTV M3U et Xtream Codes.",
+    "orientation": "any",
     "prefer_related_applications": false,
     "icons": [
         {
