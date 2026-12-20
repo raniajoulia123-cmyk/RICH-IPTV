@@ -1,270 +1,493 @@
-  <!DOCTYPE html>
-<html lang="fr">
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>RICH IPTV — Lecteur IPTV Premium (Web & Android)</title>
-  <meta name="description" content="RICH IPTV est un lecteur multimédia premium pour Android et Web. Compatible Xtream Codes et playlists M3U." />
+  <title>RICH IPTV — Premium IPTV Player (Web & Android)</title>
+  <meta name="description" content="RICH IPTV is an ultra-fast premium media player for Android and Web. Compatible with Xtream Codes, M3U links, and public lists." />
+  <meta name="robots" content="index, follow" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="RICH IPTV — Premium IPTV Player (Web & Android)" />
+  <meta property="og:description" content="Device Key activation, Android APK, Xtream Codes, M3U links, fast HLS, and mobile landscape mode." />
   <link rel="manifest" href="manifest.json" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <link rel="icon" type="image/png" href="favicon.png">
   <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.13/dist/hls.min.js"></script>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     :root {
-      --bg:#05070c; --surface:#0e1118; --surface2:#161b26; --surface3:#1e2534;
-      --red:#FF2D55; --violet:#7B2FFF; --grad:linear-gradient(135deg,#7B2FFF,#FF2D55);
-      --gold:#FFD60A; --green:#30D158; --blue:#0A84FF;
-      --text:#f5f7fc; --muted:#8E96A8; --border:rgba(255,255,255,0.09); --r:18px;
+      --bg: #040711;
+      --surface: rgba(11, 18, 34, 0.86);
+      --surface2: #121c33;
+      --surface3: #1b2847;
+      --cyan: #00E5FF;
+      --coral: #FF3D81;
+      --gold: #FFB800;
+      --violet: #8B5CF6;
+      --grad: linear-gradient(125deg, #00E5FF 0%, #8B5CF6 52%, #FF3D81 100%);
+      --grad-gold: linear-gradient(125deg, #FFB800 0%, #FF3D81 100%);
+      --grad-soft: linear-gradient(135deg, rgba(0,229,255,0.18), rgba(255,61,129,0.16));
+      --green: #22E584;
+      --text: #f6f9ff;
+      --muted: #9fb0cc;
+      --border: rgba(255, 255, 255, 0.1);
+      --shadow: 0 22px 58px rgba(0, 0, 0, 0.62);
     }
-    html { scroll-behavior: smooth; }
-    body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); overflow-x: hidden; }
+
+    html { scroll-behavior: smooth; scroll-padding-top: 132px; }
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      overflow-x: hidden;
+      line-height: 1.5;
+      background-image:
+        radial-gradient(circle at 14% 12%, rgba(0, 229, 255, 0.16) 0%, transparent 38%),
+        radial-gradient(circle at 86% 18%, rgba(255, 61, 129, 0.15) 0%, transparent 40%),
+        radial-gradient(circle at 52% 88%, rgba(255, 184, 0, 0.09) 0%, transparent 45%);
+      background-attachment: fixed;
+    }
     .mono { font-family: 'JetBrains Mono', monospace; }
 
-    /* NAV */
+    .orbit-stage { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+    .orbit-ring { position: absolute; border-radius: 50%; border: 1px dashed rgba(0, 229, 255, 0.18); top: 50%; left: 50%; transform: translate(-50%, -50%); }
+    .orbit-ring.r1 { width: min(760px, 125vw); height: min(760px, 125vw); border-color: rgba(0, 229, 255, 0.16); animation: spinOrbit 34s linear infinite; }
+    .orbit-ring.r2 { width: min(520px, 92vw); height: min(520px, 92vw); border-style: solid; border-color: rgba(255, 61, 129, 0.14); animation: spinOrbitReverse 24s linear infinite; }
+    .orbit-ring.r3 { width: min(300px, 60vw); height: min(300px, 60vw); border-style: dotted; border-color: rgba(255, 184, 0, 0.22); animation: spinOrbit 16s linear infinite; }
+    .orbit-dot { position: absolute; top: -6px; left: 50%; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: var(--cyan); box-shadow: 0 0 18px var(--cyan); }
+    .orbit-ring.r2 .orbit-dot { background: var(--coral); box-shadow: 0 0 18px var(--coral); }
+    .orbit-ring.r3 .orbit-dot { background: var(--gold); box-shadow: 0 0 16px var(--gold); }
+
+    @keyframes spinOrbit { from { transform: translate(-50%, -50%) rotate(0deg); } to { transform: translate(-50%, -50%) rotate(360deg); } }
+    @keyframes spinOrbitReverse { from { transform: translate(-50%, -50%) rotate(360deg); } to { transform: translate(-50%, -50%) rotate(0deg); } }
+    @keyframes floatBob { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-7px); } }
+    @keyframes conicSpin { to { --angle: 360deg; } }
+    @property --angle { syntax: '<angle>'; initial-value: 0deg; inherits: false; }
+
+    .cursor-glow {
+      position: fixed; width: 270px; height: 270px; border-radius: 50%;
+      pointer-events: none; z-index: 9992; transform: translate(-50%, -50%);
+      background: radial-gradient(circle, rgba(0,229,255,0.24) 0%, rgba(255,61,129,0.12) 45%, transparent 72%);
+      opacity: 0; transition: opacity .2s ease, width .2s ease, height .2s ease; mix-blend-mode: screen;
+    }
+    .cursor-glow.active { opacity: 1; }
+    .cursor-glow.hovering { width: 340px; height: 340px; }
+    @media (pointer: coarse), (max-width: 960px) and (orientation: landscape) { .cursor-glow { display: none !important; } }
+
     nav {
       position: fixed; top: 0; left: 0; right: 0; z-index: 100;
       display: flex; align-items: center; justify-content: space-between;
-      padding: 0 32px; height: 66px;
-      background: rgba(5,7,12,0.88); backdrop-filter: blur(18px);
-      border-bottom: 1px solid var(--border);
+      padding: 0 32px; height: 70px;
+      background: rgba(4, 7, 17, 0.86); backdrop-filter: blur(20px); border-bottom: 1px solid var(--border);
     }
-    .nav-logo { font-family:'Syne',sans-serif; font-weight:800; font-size:19px; display:flex; align-items:center; gap:10px; text-decoration:none; color:#fff; }
-    .nav-logo-icon { width:32px; height:32px; border-radius:10px; background:var(--grad); display:flex; align-items:center; justify-content:center; font-size:14px; }
-    .nav-links { display:flex; align-items:center; gap:24px; }
-    .nav-links a { font-size:14px; color:var(--muted); text-decoration:none; transition:color .2s; }
-    .nav-links a:hover { color:#fff; }
-    .nav-right { display:flex; align-items:center; gap:10px; }
-    .nav-pill { padding:6px 12px; border-radius:999px; font-size:12px; font-weight:600; background:rgba(255,255,255,0.06); border:1px solid var(--border); color:var(--muted); }
-    .nav-pill.active { background:rgba(48,209,88,0.16); border-color:rgba(48,209,88,0.4); color:var(--green); }
-    .nav-cta { background:var(--grad); color:#fff; padding:9px 18px; border-radius:999px; font-size:13px; font-weight:600; text-decoration:none; }
+    .nav-logo { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 20px; display: flex; align-items: center; gap: 11px; text-decoration: none; color: #fff; }
+    .nav-logo-icon { width: 36px; height: 36px; border-radius: 50%; background: var(--grad); display: flex; align-items: center; justify-content: center; font-size: 13px; box-shadow: 0 0 22px rgba(0, 229, 255, 0.45); animation: spinOrbit 12s linear infinite; }
+    .nav-logo-icon span { animation: spinOrbitReverse 12s linear infinite; display: inline-block; }
+    .nav-links { display: flex; align-items: center; gap: 24px; }
+    .nav-links a { font-size: 14px; font-weight: 500; color: var(--muted); text-decoration: none; }
+    .nav-links a:hover { color: var(--cyan); }
+    .nav-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .nav-pill { padding: 6px 13px; border-radius: 999px; font-size: 12px; font-weight: 600; background: rgba(255,255,255,0.05); border: 1px solid var(--border); color: var(--muted); display: inline-flex; align-items: center; gap: 7px; }
+    .nav-pill::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--muted); }
+    .nav-pill.active { background: rgba(34,229,132,0.14); border-color: rgba(34,229,132,0.4); color: #8effc8; }
+    .nav-pill.active::before { background: var(--green); box-shadow: 0 0 9px var(--green); }
+    .nav-cta { background: var(--grad); color: #040711; padding: 10px 20px; border-radius: 999px; font-size: 13.5px; font-weight: 700; text-decoration: none; }
 
-    /* HERO */
-    section { padding: 84px 28px; max-width: 1240px; margin: 0 auto; }
-    #hero { min-height: 54vh; display:flex; align-items:center; padding-top: 102px; }
-    .hero-grid { display:grid; grid-template-columns:1.2fr 0.8fr; gap:40px; align-items:center; width:100%; }
-    h1 { font-family:'Syne',sans-serif; font-weight:800; font-size:clamp(34px,4.8vw,56px); line-height:1.05; letter-spacing:-1.5px; }
-    .accent { background:var(--grad); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
-    .hero-sub { margin-top:14px; font-size:15.5px; color:var(--muted); line-height:1.7; max-width:540px; }
-    .hero-actions { display:flex; gap:12px; flex-wrap:wrap; margin-top:24px; }
-    .btn-primary { background:var(--grad); color:#fff; border:none; cursor:pointer; padding:12px 22px; border-radius:999px; font-size:14px; font-weight:600; text-decoration:none; display:inline-flex; align-items:center; gap:8px; }
-    .btn-secondary { background:var(--surface2); color:#fff; border:1px solid var(--border); cursor:pointer; padding:12px 20px; border-radius:999px; font-size:14px; font-weight:500; text-decoration:none; display:inline-flex; align-items:center; gap:8px; }
-    .btn-sm { padding:8px 12px; font-size:12px; border-radius:10px; border:1px solid var(--border); background:var(--surface3); color:#fff; cursor:pointer; font-weight:600; transition:border-color .15s, background .15s; }
-    .btn-sm:hover { border-color:rgba(255,255,255,0.28); background:#273045; }
-    .btn-sm.grad { background:var(--grad); border:none; }
-    .btn-sm.active { border-color:var(--violet); background:rgba(123,47,255,0.18); }
-    .btn-sm.danger { background:rgba(255,45,85,0.16); border-color:rgba(255,45,85,0.4); color:#ff90a6; }
-
-    .phone-card { background:var(--surface); border:1px solid var(--border); border-radius:22px; padding:20px; }
-    .ch-preview { display:flex; align-items:center; justify-content:space-between; padding:12px; border-radius:12px; background:var(--surface2); margin-bottom:10px; }
-    .live-dot { font-size:10px; font-weight:700; color:var(--red); background:rgba(255,45,85,0.14); padding:3px 8px; border-radius:999px; }
-
-    /* ACTIVATION BOX */
-    .license-box { background:var(--surface); border:1px solid rgba(123,47,255,0.35); border-radius:24px; padding:26px; }
-    .section-label { font-size:11px; font-weight:700; letter-spacing:1.8px; color:var(--violet); text-transform:uppercase; margin-bottom:8px; }
-    .license-row { display:flex; gap:12px; flex-wrap:wrap; margin-top:14px; }
-    .input { width:100%; padding:11px 14px; border-radius:11px; border:1px solid var(--border); background:var(--surface2); color:#fff; font-size:13.5px; outline:none; }
-    .input:focus { border-color:var(--violet); }
-    .license-result { margin-top:14px; padding:12px 16px; border-radius:12px; font-size:13.5px; display:none; }
-    .license-result.ok { display:block; background:rgba(48,209,88,0.14); border:1px solid rgba(48,209,88,0.38); color:#8ff5aa; }
-    .license-result.bad { display:block; background:rgba(255,45,85,0.14); border:1px solid rgba(255,45,85,0.38); color:#ff9cb0; }
-
-    /* PLAYER APP */
-    #player-app { display:none; margin-top:22px; background:#090c13; border:1px solid rgba(48,209,88,0.35); border-radius:22px; padding:18px; }
-    #player-app.unlocked { display:block; }
-    .player-top { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:14px; }
-    .player-layout { display:grid; grid-template-columns:1.5fr 0.9fr; gap:16px; align-items:start; }
-
-    .video-wrap { position:relative; border-radius:16px; overflow:hidden; background:#000; border:1px solid var(--border); }
-    video { width:100%; aspect-ratio:16/9; display:block; background:#000; }
-    .status-badge {
-      position:absolute; top:12px; left:12px; padding:4px 10px; border-radius:999px;
-      font-size:11px; font-weight:700; background:rgba(0,0,0,0.75);
-      border:1px solid rgba(255,255,255,0.16); color:#fff;
+    .lang-switch {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 3px 6px; border-radius: 999px;
+      background: rgba(255,255,255,0.06); border: 1px solid var(--border);
     }
-    .status-badge.live { background:rgba(48,209,88,0.22); border-color:rgba(48,209,88,0.5); color:#8ff5aa; }
-    .status-badge.err { background:rgba(255,45,85,0.25); border-color:rgba(255,45,85,0.55); color:#ff9bb0; }
-
-    .player-controls {
-      display:flex; align-items:center; justify-content:space-between; gap:8px;
-      margin-top:10px; padding:10px 12px; background:var(--surface2);
-      border:1px solid var(--border); border-radius:12px;
+    .lang-btn {
+      border: none; background: transparent; color: var(--muted);
+      font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 700;
+      padding: 5px 8px; border-radius: 999px; cursor: pointer;
     }
-    .main-btns { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-top:10px; }
-
-    .more-drawer {
-      display:none; margin-top:10px; padding:12px; border-radius:14px;
-      background:var(--surface2); border:1px solid var(--border);
-      flex-direction:column; gap:10px;
+    .lang-btn.active { background: var(--grad); color: #040711; }
+    .lang-more {
+      background: rgba(11, 18, 34, 0.92); color: var(--text);
+      border: 1px solid var(--border); border-radius: 999px;
+      padding: 4px 8px; font-size: 11.5px; font-weight: 600; cursor: pointer; outline: none;
     }
-    .more-drawer.open { display:flex; }
-    .drawer-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:7px; }
+    .lang-more:focus { border-color: var(--cyan); }
 
-    .panel { background:var(--surface2); border:1px solid var(--border); border-radius:16px; padding:14px; }
-    .panel-title { font-family:'Syne',sans-serif; font-size:14px; font-weight:700; margin-bottom:10px; display:flex; align-items:center; justify-content:space-between; }
-    .tabs { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin-bottom:10px; }
-    .tab { padding:7px 6px; border-radius:999px; font-size:12px; font-weight:600; background:var(--surface3); color:var(--muted); border:none; cursor:pointer; }
-    .tab.active { background:var(--grad); color:#fff; }
-
-    .list { max-height:360px; overflow-y:auto; display:flex; flex-direction:column; gap:6px; margin-top:8px; }
-    .row-item { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:9px 10px; border-radius:10px; background:var(--surface); border:1px solid var(--border); }
-    .row-item.active { border-color:var(--violet); background:rgba(123,47,255,0.16); }
-    .ch-play { background:none; border:none; color:#fff; text-align:left; flex:1; cursor:pointer; font-size:13px; font-weight:500; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-    .ch-cat { display:block; font-size:10.5px; color:var(--muted); }
-
-    body.force-landscape .video-wrap.rotated {
-      position:fixed; inset:0; z-index:9990; border-radius:0; border:none;
-      display:flex; align-items:center; justify-content:center; background:#000;
+    .floating-paybar {
+      position: sticky; top: 78px; z-index: 90;
+      width: min(960px, calc(100% - 24px)); margin: 86px auto 0;
+      display: flex; align-items: center; gap: 10px; padding: 9px 12px;
+      border-radius: 999px;
+      background:
+        linear-gradient(rgba(7, 12, 24, 0.95), rgba(7, 12, 24, 0.95)) padding-box,
+        conic-gradient(from var(--angle), var(--cyan), var(--violet), var(--coral), var(--gold), var(--cyan)) border-box;
+      border: 2px solid transparent;
+      animation: conicSpin 6s linear infinite;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55), 0 0 24px rgba(0, 229, 255, 0.2);
     }
-    body.force-landscape .video-wrap.rotated video {
-      width:100vh; height:100vw; max-width:none; aspect-ratio:auto;
-      transform:rotate(90deg); transform-origin:center center;
+    .floating-paybar.hidden { display: none !important; }
+    .pay-float-cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; flex: 1; }
+    .pay-float-card {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 8px 16px; border-radius: 999px; text-decoration: none; color: #fff; cursor: pointer;
+      background: linear-gradient(120deg, rgba(0, 229, 255, 0.14), rgba(139, 92, 246, 0.16));
+      border: 1px solid rgba(0, 229, 255, 0.32); transition: transform .18s;
     }
-    .exit-rot { display:none; position:fixed; top:14px; right:14px; z-index:9995; }
-    body.force-landscape .exit-rot { display:inline-flex; }
-
-    #toast { position:fixed; bottom:24px; left:50%; transform:translateX(-50%); background:var(--surface3); border:1px solid var(--border); border-radius:12px; padding:11px 20px; font-size:13px; opacity:0; pointer-events:none; transition:opacity .25s; z-index:9999; }
-    #toast.show { opacity:1; }
-
-    footer { border-top:1px solid var(--border); padding:28px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:14px; color:var(--muted); font-size:13px; }
-    footer a { color:var(--muted); text-decoration:none; margin-right:16px; }
-    footer a:hover { color:#fff; }
-
-    @media (max-width:960px) and (orientation: portrait) {
-      nav { padding:0 16px; height:58px; }
-      .nav-links, .nav-cta { display:none; }
-      section { padding:68px 14px; }
-      #hero { padding-top:82px; min-height:auto; }
-      .hero-grid, .player-layout { grid-template-columns:1fr; }
-      .license-box { padding:18px; }
-      #player-app { padding:12px; }
-      .list { max-height:240px; }
+    .pay-float-card:hover { transform: translateY(-1px); }
+    .pay-float-card.vip { background: var(--grad-gold); color: #050711; border-color: rgba(255, 255, 255, 0.45); }
+    .pay-float-card.vip .pay-float-sub { color: rgba(5, 7, 17, 0.82); font-weight: 600; }
+    .pay-float-title { font-size: 12.5px; font-weight: 800; display: block; }
+    .pay-float-sub { font-size: 11px; color: var(--muted); }
+    .pay-float-price { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 14.5px; white-space: nowrap; }
+    .pay-float-close { background: rgba(255,255,255,0.08); border: 1px solid var(--border); color: #fff; width: 34px; height: 34px; border-radius: 50%; cursor: pointer; font-weight: 700; flex-shrink: 0; }
+    @media (max-width: 720px) {
+      .floating-paybar { top: 68px; border-radius: 20px; padding: 8px 10px; }
+      .pay-float-cards { grid-template-columns: 1fr; gap: 6px; }
+      .pay-float-card { border-radius: 14px; padding: 8px 13px; }
     }
+    @media (max-width: 960px) and (orientation: landscape) { .floating-paybar { display: none !important; } }
 
-    @media (max-width:960px) and (orientation: landscape) {
-      nav { height:46px; padding:0 14px; }
-      .nav-links, .nav-cta, #hero, footer { display:none; }
-      section { padding:52px 12px 16px; max-width:100%; }
-      .license-box { padding:12px; border-radius:16px; }
-      #player-app { margin-top:10px; padding:10px; }
-      .player-layout { grid-template-columns:1.38fr 0.85fr; gap:10px; }
-      video { max-height:66vh; }
-      .list { max-height:54vh; }
+    section, #hero { position: relative; z-index: 1; padding: 72px 28px; max-width: 1260px; margin: 0 auto; }
+    #hero { min-height: 58vh; display: flex; align-items: center; padding-top: 28px; padding-bottom: 44px; }
+    .hero-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 48px; align-items: center; width: 100%; }
+
+    .badge-top { display: inline-flex; align-items: center; gap: 8px; padding: 6px 15px; border-radius: 999px; margin-bottom: 18px; background: var(--grad-soft); border: 1px solid rgba(0, 229, 255, 0.38); font-size: 12px; font-weight: 700; color: #b8f7ff; }
+    .badge-top .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--gold); }
+    h1 { font-family: 'Syne', sans-serif; font-weight: 800; font-size: clamp(36px, 5vw, 60px); line-height: 1.06; letter-spacing: -1.8px; }
+    .accent { background: var(--grad); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .hero-sub { margin-top: 18px; font-size: 16px; color: var(--muted); line-height: 1.7; max-width: 540px; }
+    .hero-actions { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 28px; }
+    .hero-trust { display: flex; gap: 20px; flex-wrap: wrap; margin-top: 24px; font-size: 12.5px; color: var(--muted); }
+
+    .btn-primary { background: var(--grad); color: #040711; border: none; cursor: pointer; padding: 13px 24px; border-radius: 999px; font-size: 14px; font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+    .btn-secondary { background: rgba(255,255,255,0.06); color: #fff; border: 1px solid rgba(0,229,255,0.3); cursor: pointer; padding: 13px 22px; border-radius: 999px; font-size: 14px; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+    .btn-sm { padding: 9px 13px; font-size: 12.5px; border-radius: 11px; border: 1px solid var(--border); background: var(--surface3); color: #fff; cursor: pointer; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 6px; text-decoration: none; transition: transform .15s, border-color .15s, background .15s; }
+    .btn-sm:hover { transform: translateY(-1px); border-color: rgba(0,229,255,0.45); }
+    .btn-sm.grad { background: var(--grad); color: #040711; border: none; font-weight: 700; }
+    .btn-sm.active { border-color: var(--cyan); background: rgba(0,229,255,0.22); color: #c7f9ff; box-shadow: 0 0 14px rgba(0,229,255,0.22); }
+    .btn-sm.danger { background: rgba(255,61,129,0.16); border-color: rgba(255,61,129,0.42); color: #ffa6c4; }
+
+    .phone-card { background: linear-gradient(155deg, rgba(18, 28, 51, 0.92), rgba(7, 12, 24, 0.96)); border: 1px solid rgba(0, 229, 255, 0.28); border-radius: 28px; padding: 24px; box-shadow: var(--shadow); animation: floatBob 6s ease-in-out infinite; }
+    .phone-card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+    .window-dots { display: flex; gap: 6px; }
+    .window-dots i { width: 10px; height: 10px; border-radius: 50%; }
+    .window-dots i:first-child { background: var(--coral); }
+    .window-dots i:nth-child(2) { background: var(--gold); }
+    .window-dots i:nth-child(3) { background: var(--cyan); }
+    .ch-preview { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; border-radius: 16px; background: rgba(255,255,255,0.04); border: 1px solid var(--border); margin-bottom: 12px; }
+    .ch-preview-left { display: flex; align-items: center; gap: 12px; }
+    .ch-icon-box { width: 38px; height: 38px; border-radius: 50%; background: var(--grad-soft); display: flex; align-items: center; justify-content: center; font-size: 16px; border: 1px solid rgba(0,229,255,0.35); }
+    .live-dot { font-size: 10px; font-weight: 800; color: #040711; background: var(--grad-gold); padding: 4px 11px; border-radius: 999px; }
+
+    #activation { padding-top: 24px; padding-bottom: 50px; }
+    .license-box { background: var(--surface); backdrop-filter: blur(18px); border: 1px solid rgba(0,229,255,0.32); border-radius: 26px; padding: 30px; box-shadow: var(--shadow); }
+    .section-label { font-size: 11.5px; font-weight: 700; letter-spacing: 1.8px; color: var(--cyan); text-transform: uppercase; margin-bottom: 8px; }
+    .license-row { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 16px; }
+    .input { width: 100%; padding: 12px 16px; border-radius: 12px; border: 1px solid var(--border); background: rgba(5, 9, 18, 0.85); color: #fff; font-size: 14px; outline: none; }
+    .input:focus { border-color: var(--cyan); }
+    .license-result { margin-top: 14px; padding: 13px 16px; border-radius: 13px; font-size: 13.5px; font-weight: 500; display: none; }
+    .license-result.ok { display: block; background: rgba(34,229,132,0.14); border: 1px solid rgba(34,229,132,0.4); color: #8effc8; }
+    .license-result.bad { display: block; background: rgba(255,61,129,0.14); border: 1px solid rgba(255,61,129,0.4); color: #ffa6c4; }
+
+    #player-app { display: none !important; margin-top: 26px; background: radial-gradient(circle at top right, rgba(0,229,255,0.08), transparent 45%), #060a14; border: 1px solid rgba(0,229,255,0.32); border-radius: 24px; padding: 22px; box-shadow: 0 24px 64px rgba(0,0,0,0.65); }
+    #player-app.unlocked { display: block !important; }
+    .player-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+
+    .player-layout { display: grid; grid-template-columns: minmax(0, 1.58fr) minmax(300px, 0.86fr); gap: 18px; align-items: start; }
+    .player-stage { min-width: 0; width: 100%; display: flex; flex-direction: column; }
+
+    .player-toolbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      margin-bottom: 10px; padding: 10px 12px; border-radius: 16px;
+      background: linear-gradient(135deg, rgba(0, 229, 255, 0.13), rgba(139, 92, 246, 0.13));
+      border: 1px solid rgba(0, 229, 255, 0.3); backdrop-filter: blur(14px);
+    }
+    .toolbar-group { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .source-panel {
+      display: none; margin-bottom: 12px; padding: 14px; border-radius: 16px;
+      background: rgba(11, 18, 34, 0.94); border: 1px solid rgba(0, 229, 255, 0.3);
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.03);
+    }
+    .source-panel.open { display: block; }
+    .xtream-grid { display: grid; grid-template-columns: 1.4fr 1fr 1fr auto; gap: 8px; }
+    .m3u-grid { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+    @media (max-width: 780px) { .xtream-grid, .m3u-grid { grid-template-columns: 1fr; } }
+
+    .video-wrap {
+      position: relative; width: 100%; aspect-ratio: 16 / 9; flex-shrink: 0;
+      border-radius: 20px; overflow: hidden; background: #000;
+      border: 1px solid rgba(0,229,255,0.28); box-shadow: 0 18px 46px rgba(0,0,0,0.65);
+    }
+    video { width: 100%; height: 100%; object-fit: contain; display: block; background: #000; }
+    .status-badge { position: absolute; top: 14px; left: 14px; padding: 5px 12px; border-radius: 999px; font-size: 11px; font-weight: 700; background: rgba(4,7,17,0.82); backdrop-filter: blur(8px); border: 1px solid rgba(255,255,255,0.2); color: #fff; z-index: 4; }
+    .status-badge.live { background: rgba(34,229,132,0.22); border-color: rgba(34,229,132,0.55); color: #8effc8; }
+    .status-badge.err { background: rgba(255,61,129,0.24); border-color: rgba(255,61,129,0.58); color: #ffa6c4; }
+    .codec-badge { position: absolute; top: 14px; right: 14px; padding: 4px 10px; border-radius: 999px; font-size: 10.5px; font-weight: 800; background: rgba(0,229,255,0.18); border: 1px solid rgba(0,229,255,0.45); color: #b8f7ff; z-index: 4; }
+    .video-spinner { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(0,0,0,0.35); pointer-events: none; z-index: 3; }
+    .video-spinner.show { display: flex; }
+    .spinner-ring { width: 46px; height: 46px; border-radius: 50%; border: 3px solid rgba(255,255,255,0.16); border-top-color: var(--cyan); animation: spinOrbit .8s linear infinite; }
+    .player-controls { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px; padding: 13px 16px; background: linear-gradient(145deg, rgba(18,28,51,0.95), rgba(10,16,31,0.95)); border: 1px solid var(--border); border-radius: 16px; }
+    .main-btns { display: grid; grid-template-columns: repeat(4, 1fr); gap: 9px; margin-top: 10px; }
+
+    .panel { background: var(--surface2); border: 1px solid var(--border); border-radius: 20px; padding: 16px; min-width: 0; }
+    .panel-title { font-family: 'Syne', sans-serif; font-size: 15px; font-weight: 700; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; }
+    .tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 12px; background: rgba(0,0,0,0.28); padding: 4px; border-radius: 12px; }
+    .tab { padding: 7px 6px; border-radius: 9px; font-size: 12px; font-weight: 600; background: transparent; color: var(--muted); border: none; cursor: pointer; }
+    .tab.active { background: var(--grad); color: #040711; font-weight: 700; }
+    .list { height: 420px; max-height: 420px; overflow-y: auto; overflow-anchor: none; display: flex; flex-direction: column; gap: 7px; margin-top: 10px; padding-right: 4px; }
+    .row-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border-radius: 13px; background: rgba(7, 12, 24, 0.82); border: 1px solid var(--border); transition: border-color .15s, background .15s; flex-shrink: 0; }
+    .row-item:hover { border-color: rgba(0,229,255,0.35); }
+    .row-item.active { border-color: var(--cyan); background: rgba(0,229,255,0.16); }
+    .ch-play { background: none; border: none; color: #fff; text-align: left; flex: 1; cursor: pointer; display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .ch-avatar { width: 32px; height: 32px; border-radius: 50%; background: var(--surface3); display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 800; color: var(--cyan); flex-shrink: 0; }
+    .row-item.active .ch-avatar { background: var(--grad); color: #040711; }
+    .ch-meta { min-width: 0; flex: 1; }
+    .ch-name { display: block; font-size: 13px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .ch-cat { display: block; font-size: 11px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    .apk-card {
+      background: linear-gradient(135deg, rgba(0,229,255,0.1), rgba(139,92,246,0.14));
+      border: 1px solid rgba(0,229,255,0.34); border-radius: 26px; padding: 30px;
+      display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap;
+      box-shadow: var(--shadow);
+    }
+    .apk-steps { display: flex; gap: 18px; flex-wrap: wrap; margin-top: 12px; font-size: 13px; color: var(--muted); }
+
+    .section-head { text-align: center; max-width: 620px; margin: 0 auto 40px; }
+    .section-head h2 { font-family: 'Syne', sans-serif; font-size: clamp(28px, 3.6vw, 40px); font-weight: 800; letter-spacing: -1px; margin-top: 6px; }
+    .features-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+    .feat-card { background: var(--surface); border: 1px solid var(--border); border-radius: 22px; padding: 26px; }
+    .feat-icon { width: 46px; height: 46px; border-radius: 50%; background: var(--grad-soft); border: 1px solid rgba(0,229,255,0.35); display: flex; align-items: center; justify-content: center; font-size: 20px; margin-bottom: 16px; }
+    .feat-card h3 { font-family: 'Syne', sans-serif; font-size: 18px; margin-bottom: 8px; }
+    .feat-card p { font-size: 14px; color: var(--muted); }
+
+    .pricing-grid, .support-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; max-width: 960px; margin: 0 auto; }
+    .price-card, .support-card { background: var(--surface); border: 1px solid var(--border); border-radius: 26px; padding: 30px; display: flex; flex-direction: column; }
+    .price-card.featured { border: 2px solid transparent; background: linear-gradient(rgba(11, 18, 34, 0.96), rgba(11, 18, 34, 0.96)) padding-box, conic-gradient(from var(--angle), var(--cyan), var(--gold), var(--coral), var(--cyan)) border-box; animation: conicSpin 7s linear infinite; }
+    .price-tag { font-family: 'Syne', sans-serif; font-size: 42px; font-weight: 800; margin: 14px 0 6px; }
+    .price-tag span { font-size: 15px; font-weight: 500; color: var(--muted); }
+    .price-list, .terms-list { list-style: none; margin: 16px 0 24px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
+    .price-list li { font-size: 14px; color: #dbe7ff; display: flex; align-items: center; gap: 9px; }
+    .price-list li::before { content: '✓'; color: var(--green); font-weight: 800; }
+    .terms-list li { font-size: 13.5px; color: var(--muted); padding-left: 16px; position: relative; }
+    .terms-list li::before { content: '•'; color: var(--cyan); position: absolute; left: 0; font-weight: 800; }
+
+    body.force-landscape .orbit-stage, body.force-landscape .floating-paybar, body.force-landscape .cursor-glow { display: none !important; }
+    body.force-landscape .video-wrap.rotated { position: fixed; inset: 0; z-index: 9990; border-radius: 0; border: none; display: flex; align-items: center; justify-content: center; background: #000; aspect-ratio: auto; }
+    body.force-landscape .video-wrap.rotated video { width: 100vh; height: 100vw; max-width: none; transform: rotate(90deg); transform-origin: center center; }
+    .exit-rot { display: none; position: fixed; top: 14px; right: 14px; z-index: 9995; }
+    body.force-landscape .exit-rot { display: inline-flex; }
+
+    #toast { position: fixed; bottom: 26px; left: 50%; transform: translateX(-50%); background: #121c33; border: 1px solid var(--cyan); border-radius: 13px; padding: 12px 22px; font-size: 13.5px; opacity: 0; pointer-events: none; transition: opacity .25s; z-index: 9999; }
+    #toast.show { opacity: 1; }
+
+    footer { position: relative; z-index: 1; border-top: 1px solid var(--border); padding: 34px 28px; max-width: 1260px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap: 16px; color: var(--muted); font-size: 13px; }
+    footer a { color: var(--muted); text-decoration: none; margin-left: 20px; }
+
+    html[dir="rtl"] .ch-play { text-align: right; }
+    html[dir="rtl"] .terms-list li { padding-left: 0; padding-right: 16px; }
+    html[dir="rtl"] .terms-list li::before { left: auto; right: 0; }
+    html[dir="rtl"] footer a { margin-left: 0; margin-right: 20px; }
+
+    @media (max-width: 960px) and (orientation: portrait) {
+      nav { padding: 0 16px; height: 60px; }
+      .nav-links, .nav-cta { display: none; }
+      section, #hero { padding: 52px 16px; }
+      .hero-grid, .player-layout, .features-grid, .pricing-grid, .support-grid { grid-template-columns: 1fr; }
+      .list { height: 320px; max-height: 320px; }
+    }
+    @media (max-width: 960px) and (orientation: landscape) {
+      nav { height: 48px; padding: 0 14px; }
+      .nav-links, .nav-cta, #hero, #download, #features, #pricing, #support, footer, .orbit-stage, .floating-paybar { display: none; }
+      section { padding: 54px 12px 14px; max-width: 100%; }
+      .player-layout { grid-template-columns: minmax(0, 1.42fr) minmax(240px, 0.85fr); gap: 10px; }
+      .video-wrap { max-height: 68vh; }
+      .list { height: 55vh; max-height: 55vh; }
     }
   </style>
 </head>
 <body>
+<div class="orbit-stage" aria-hidden="true">
+  <div class="orbit-ring r1"><span class="orbit-dot"></span></div>
+  <div class="orbit-ring r2"><span class="orbit-dot"></span></div>
+  <div class="orbit-ring r3"><span class="orbit-dot"></span></div>
+</div>
+<div class="cursor-glow" id="cursor-glow" aria-hidden="true"></div>
 <div id="toast"></div>
-<button type="button" class="btn-sm grad exit-rot" onclick="exitHorizontal()">✕ Quitter</button>
+<button type="button" class="btn-sm grad exit-rot" onclick="exitHorizontal()">✕ Exit</button>
 
 <nav>
-  <a href="#" class="nav-logo"><div class="nav-logo-icon">▶</div>RICH IPTV</a>
+  <a href="#" class="nav-logo"><div class="nav-logo-icon"><span>▶</span></div>RICH IPTV</a>
   <div class="nav-links">
-    <a href="#activation">Licence & Player</a>
+    <a href="#activation">Web Player</a>
+    <a href="#download">Android APK</a>
+    <a href="#pricing">Licenses</a>
+    <a href="#support">Support & Terms</a>
     <a href="admin.html">Admin</a>
   </div>
   <div class="nav-right">
-    <span class="nav-pill" id="nav-lic-pill">Licence : verrouillée</span>
-    <a href="#activation" class="nav-cta">Activer</a>
+    <div class="lang-switch" role="group" aria-label="Language selector">
+      <button type="button" class="lang-btn" id="lang-fr" onclick="setLanguage('fr')">FR</button>
+      <button type="button" class="lang-btn active" id="lang-en" onclick="setLanguage('en')">EN</button>
+      <button type="button" class="lang-btn" id="lang-ar" onclick="setLanguage('ar')">AR</button>
+      <select class="lang-more" id="lang-more" aria-label="More languages" onchange="setLanguage(this.value)">
+        <option value="" disabled selected>🌐</option>
+        <option value="es">ES · Español</option>
+        <option value="de">DE · Deutsch</option>
+        <option value="it">IT · Italiano</option>
+      </select>
+    </div>
+    <span class="nav-pill" id="nav-lic-pill">License: locked</span>
+    <a href="#activation" class="nav-cta">Activate</a>
   </div>
 </nav>
+
+<div class="floating-paybar" id="floating-paybar" role="region" aria-label="License offers">
+  <div class="pay-float-cards">
+    <button type="button" class="pay-float-card" onclick="openBuyModal('annual')">
+      <div style="text-align:left">
+        <span class="pay-float-title">Annual License</span>
+        <span class="pay-float-sub">1 Device Key · Web & APK</span>
+      </div>
+      <span class="pay-float-price">€9.99</span>
+    </button>
+    <button type="button" class="pay-float-card vip" onclick="openBuyModal('lifetime')">
+      <div style="text-align:left">
+        <span class="pay-float-title">Lifetime License ★</span>
+        <span class="pay-float-sub">No expiration · Cloud Sync</span>
+      </div>
+      <span class="pay-float-price">€19.99</span>
+    </button>
+  </div>
+  <button type="button" class="pay-float-close" onclick="dismissPaybar()" title="Hide">✕</button>
+</div>
 
 <div id="hero">
   <div class="hero-grid">
     <div>
-      <div class="section-label">Player IPTV · Web & Android</div>
-      <h1>Lecteur <span class="accent">IPTV</span> rapide, prêt avec votre clé.</h1>
-      <p class="hero-sub">Design ARICH Player moderne et épuré : démarrage HLS rapide, zapping fluide, mode paysage mobile et outils avancés dans un menu compact.</p>
+      <div class="badge-top"><span class="dot"></span> Orbit Edition · Web & Android</div>
+      <h1>Your ultra-smooth <span class="accent">IPTV</span> player, everywhere.</h1>
+      <p class="hero-sub">Dynamic UI, fast HLS startup, Xtream Codes, saved M3U link, public list on unlock, and native mobile landscape mode.</p>
       <div class="hero-actions">
-        <a href="#activation" class="btn-primary">🔑 Entrer ma clé & lancer</a>
-        <a href="https://github.com/devhertox/arich_iptv/releases/latest/download/app-release.apk" class="btn-secondary" rel="noopener">⬇ APK Android</a>
+        <a href="#activation" class="btn-primary">🔑 Activate license</a>
+        <a href="https://github.com/devhertox/arich_iptv/releases/latest/download/app-release.apk" class="btn-secondary" rel="noopener">⬇ Download Android APK</a>
+      </div>
+      <div class="hero-trust">
+        <span>⚡ HLS & Xtream</span>
+        <span>📱 Landscape mode</span>
+        <span>🔒 Key activation</span>
       </div>
     </div>
+
     <div class="phone-card">
-      <div class="ch-preview"><div><strong>Mode Horizontal</strong><div style="font-size:12px;color:var(--muted)">Optimisé mobile & TV</div></div><span class="live-dot">LIVE</span></div>
-      <div class="ch-preview"><div><strong>Démarrage rapide</strong><div style="font-size:12px;color:var(--muted)">HLS adaptatif + réessai auto</div></div><span class="btn-sm">Pro</span></div>
-      <div class="ch-preview" style="margin-bottom:0"><div><strong>Import M3U & Externe</strong><div style="font-size:12px;color:var(--muted)">URL, local ou VLC</div></div><span class="btn-sm">Prêt</span></div>
+      <div class="phone-card-header">
+        <div class="window-dots"><i></i><i></i><i></i></div>
+        <span style="font-size:11.5px;color:var(--cyan);font-weight:700;">RICH IPTV ORBIT</span>
+      </div>
+      <div class="ch-preview">
+        <div class="ch-preview-left"><div class="ch-icon-box">📺</div><div><strong>Pro Landscape Mode</strong><div style="font-size:12px;color:var(--muted)">Mobile, tablet & TV</div></div></div>
+        <span class="live-dot">LIVE</span>
+      </div>
+      <div class="ch-preview">
+        <div class="ch-preview-left"><div class="ch-icon-box">⚡</div><div><strong>Xtream & M3U Link</strong><div style="font-size:12px;color:var(--muted)">Auto-start on activation</div></div></div>
+        <span class="btn-sm active">4K</span>
+      </div>
+      <div class="ch-preview" style="margin-bottom:0">
+        <div class="ch-preview-left"><div class="ch-icon-box">☁</div><div><strong>Cloud Sync & VLC</strong><div style="font-size:12px;color:var(--muted)">Public list or PiP</div></div></div>
+        <span class="btn-sm">Ready</span>
+      </div>
     </div>
   </div>
 </div>
 
 <section id="activation">
   <div class="license-box">
-    <div class="section-label">Activation & Accès Web</div>
-    <h2 style="font-family:'Syne',sans-serif;font-size:24px;">Vérifier et activer ma licence</h2>
-    <p style="color:var(--muted);font-size:13.5px;margin-top:6px;">
-      Entrez votre Device Key (depuis <code>admin.html</code>, <code>codes.json</code> ou <code>RICH-DEMO-2026</code>).
+    <div class="section-label">Activation & Web Access</div>
+    <h2 style="font-family:'Syne',sans-serif;font-size:26px;letter-spacing:-0.5px;">Verify and unlock my player</h2>
+    <p style="color:var(--muted);font-size:14px;margin-top:6px;">
+      Enter your valid <strong>Device Key</strong> to unlock the Web player and automatically load the public list.
     </p>
     <div class="license-row">
       <input class="input mono" id="check-device-key" style="flex:1;min-width:220px;text-transform:uppercase;" placeholder="Ex: RICH-XXXX-XXXX-XXXX" onkeydown="if(event.key==='Enter')verifyLicenseKey()" />
-      <button type="button" class="btn-primary" id="btn-check-lic" onclick="verifyLicenseKey()">Activer le player</button>
+      <button type="button" class="btn-primary" id="btn-check-lic" onclick="verifyLicenseKey()">Unlock player</button>
     </div>
     <div class="license-result" id="license-result"></div>
 
     <div id="player-app">
       <div class="player-top">
         <div>
-          <strong style="font-family:'Syne',sans-serif;font-size:18px;">RICH IPTV Web Player</strong>
-          <div id="player-meta" style="font-size:12px;color:var(--green);margin-top:2px;"></div>
+          <strong style="font-family:'Syne',sans-serif;font-size:19px;">RICH IPTV Web Player</strong>
+          <div id="player-meta" style="font-size:12.5px;color:#8effc8;margin-top:2px;"></div>
         </div>
-        <button type="button" class="btn-sm danger" onclick="lockPlayer()">Verrouiller</button>
+        <button type="button" class="btn-sm danger" onclick="lockPlayer()">🔒 Lock</button>
       </div>
 
       <div class="player-layout">
-        <div>
+        <div class="player-stage">
+          <div class="player-toolbar">
+            <div class="toolbar-group">
+              <button type="button" class="btn-sm" id="btn-xtream-toggle" onclick="setSourceMode('xtream')">⚡ Xtream</button>
+              <button type="button" class="btn-sm" id="btn-m3u-toggle" onclick="setSourceMode('m3u')">🔗 M3U Link</button>
+              <button type="button" class="btn-sm active" id="btn-public-toggle" onclick="loadPublicList()">📺 Public List</button>
+              <button type="button" class="btn-sm" onclick="togglePiP()">⧉ PiP</button>
+              <button type="button" class="btn-sm" onclick="openExternalStream()">↗ VLC</button>
+              <button type="button" class="btn-sm" onclick="copyCurrentUrl()">📋 URL</button>
+            </div>
+            <div class="toolbar-group">
+              <button type="button" class="btn-sm grad" onclick="forceHorizontal()">↻ Landscape</button>
+            </div>
+          </div>
+
+          <div class="source-panel" id="xtream-box">
+            <div class="xtream-grid">
+              <input class="input mono" id="xt-host" placeholder="http://server:8080" />
+              <input class="input mono" id="xt-user" placeholder="Username" />
+              <input class="input mono" id="xt-pass" type="password" placeholder="Password" />
+              <button type="button" class="btn-sm grad" id="btn-xt-load" onclick="loadXtreamPlaylist()">Load</button>
+            </div>
+          </div>
+
+          <div class="source-panel" id="m3u-box">
+            <div class="m3u-grid">
+              <input class="input mono" id="m3u-url" placeholder="Paste an .m3u / .m3u8 link..." onkeydown="if(event.key==='Enter')loadCustomM3U()" />
+              <button type="button" class="btn-sm grad" onclick="loadCustomM3U()">Load M3U</button>
+            </div>
+          </div>
+
           <div class="video-wrap" id="video-wrap">
             <video id="iptv-video" controls playsinline></video>
-            <div class="status-badge" id="stream-status">Prêt</div>
+            <div class="video-spinner" id="video-spinner"><div class="spinner-ring"></div></div>
+            <div class="status-badge" id="stream-status">Locked</div>
+            <div class="codec-badge mono" id="stream-codec">HLS</div>
           </div>
 
           <div class="player-controls">
             <div style="min-width:0;flex:1">
-              <strong id="now-playing" style="font-size:13.5px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Aucune chaîne</strong>
-              <span id="now-sub" style="font-size:11px;color:var(--muted)">Sélectionnez une chaîne ou une playlist</span>
+              <strong id="now-playing" style="font-size:14.5px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">No channel</strong>
+              <span id="now-sub" style="font-size:12px;color:var(--muted)">License required</span>
             </div>
-            <button type="button" class="btn-sm" id="btn-more" onclick="toggleMore()">⋯ Plus</button>
+            <button type="button" class="btn-sm" id="btn-reload-stream" onclick="retryCurrentChannel()">↻ Reload</button>
           </div>
 
           <div class="main-btns">
-            <button type="button" class="btn-sm" onclick="zap(-1)">⏮ Préc.</button>
-            <button type="button" class="btn-sm" onclick="zap(1)">Suiv. ⏭</button>
-            <button type="button" class="btn-sm" id="btn-fav-current" onclick="toggleCurrentFav()">☆ Favori</button>
-            <button type="button" class="btn-sm grad" onclick="forceHorizontal()">↻ Paysage</button>
-          </div>
-
-          <div class="more-drawer" id="more-drawer">
-            <div class="drawer-grid">
-              <button type="button" class="btn-sm" onclick="loadDemoStreams()">▶ Démo HLS</button>
-              <button type="button" class="btn-sm" onclick="loadQuickM3U('Maroc','https://iptv-org.github.io/iptv/countries/ma.m3u')">🇲🇦 Maroc</button>
-              <button type="button" class="btn-sm" onclick="loadQuickM3U('France','https://iptv-org.github.io/iptv/countries/fr.m3u')">🇫🇷 France</button>
-              <button type="button" class="btn-sm" onclick="loadQuickM3U('Sports','https://iptv-org.github.io/iptv/categories/sports.m3u')">⚽ Sports</button>
-              <button type="button" class="btn-sm" onclick="document.getElementById('m3u-file').click()">📁 .m3u</button>
-              <button type="button" class="btn-sm" onclick="openExternalStream()">↗ VLC/Ext</button>
-              <button type="button" class="btn-sm" onclick="togglePiP()">⧉ PiP</button>
-              <button type="button" class="btn-sm" onclick="copyCurrentUrl()">📋 URL</button>
-              <button type="button" class="btn-sm" onclick="syncSupabasePlaylists()">☁ Sync</button>
-            </div>
-            <input type="file" id="m3u-file" accept=".m3u,.m3u8,.txt" style="display:none" onchange="importLocalM3U(event)" />
-            <div class="license-row" style="margin-top:0">
-              <input class="input mono" id="pl-url" style="flex:1" placeholder="Coller une URL .m3u / .m3u8..." />
-              <button type="button" class="btn-sm grad" onclick="addAndLoadPlaylist()">Charger</button>
-            </div>
+            <button type="button" class="btn-sm" onclick="zap(-1)">⏮ Prev.</button>
+            <button type="button" class="btn-sm" onclick="zap(1)">Next ⏭</button>
+            <button type="button" class="btn-sm" id="btn-fav-current" onclick="toggleCurrentFav()">☆ Favorite</button>
+            <button type="button" class="btn-sm" onclick="lockPlayer()">🔒 Lock</button>
           </div>
         </div>
 
         <div class="panel">
           <div class="panel-title">
-            <span>Chaînes & Listes</span>
-            <span id="ch-count" style="font-size:12px;color:var(--muted)">0</span>
+            <span>Channels & Lists</span>
+            <span id="ch-count" style="font-size:12px;color:var(--muted);font-family:'JetBrains Mono',monospace;">0</span>
           </div>
           <div class="tabs">
-            <button type="button" class="tab active" id="tab-channels" onclick="switchTab('channels')">Chaînes</button>
-            <button type="button" class="tab" id="tab-favorites" onclick="switchTab('favorites')">Favoris</button>
-            <button type="button" class="tab" id="tab-history" onclick="switchTab('history')">Récent</button>
-            <button type="button" class="tab" id="tab-playlists" onclick="switchTab('playlists')">Listes</button>
+            <button type="button" class="tab active" id="tab-channels" onclick="switchTab('channels')">Channels</button>
+            <button type="button" class="tab" id="tab-favorites" onclick="switchTab('favorites')">Favorites</button>
+            <button type="button" class="tab" id="tab-history" onclick="switchTab('history')">Recent</button>
+            <button type="button" class="tab" id="tab-playlists" onclick="switchTab('playlists')">Lists</button>
           </div>
-          <input class="input" id="ch-search" placeholder="Rechercher..." style="padding:9px 12px;font-size:13px;" oninput="renderList()" />
+          <input class="input" id="ch-search" placeholder="Search a channel..." style="padding:10px 13px;font-size:13px;" oninput="renderList()" />
           <div class="list" id="player-list"></div>
         </div>
       </div>
@@ -272,279 +495,629 @@
   </div>
 </section>
 
+<section id="download" style="padding-top:10px;">
+  <div class="apk-card">
+    <div style="flex:1;min-width:260px;">
+      <div class="section-label">Mobile & Android TV App</div>
+      <h2 style="font-family:'Syne',sans-serif;font-size:28px;letter-spacing:-0.6px;">Download RICH IPTV (Android APK)</h2>
+      <p style="color:var(--muted);font-size:14px;margin-top:8px;">
+        Install the official app on your Android phone, tablet, or TV Box and use the same <strong>Device Key</strong> as on the Web.
+      </p>
+      <div class="apk-steps">
+        <span>1. Download the <strong>.apk</strong> file</span>
+        <span>2. Allow «unknown sources»</span>
+        <span>3. Install and enter your key</span>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:10px;min-width:220px;">
+      <a href="https://github.com/devhertox/arich_iptv/releases/latest/download/app-release.apk" class="btn-primary" rel="noopener">⬇ Download Android APK</a>
+      <a href="#support" class="btn-secondary">Need installation help?</a>
+    </div>
+  </div>
+</section>
+
+<section id="features">
+  <div class="section-head">
+    <div class="section-label">Why choose RICH IPTV</div>
+    <h2>Built for performance and simplicity</h2>
+  </div>
+  <div class="features-grid">
+    <div class="feat-card"><div class="feat-icon">🚀</div><h3>HLS & Xtream Engine</h3><p>Fast startup with segment preloading, Xtream Codes support, and automatic retry.</p></div>
+    <div class="feat-card"><div class="feat-icon">📱</div><h3>Mobile & Landscape Mode</h3><p>Compact phone layout for optimal viewing without cluttering the screen.</p></div>
+    <div class="feat-card"><div class="feat-icon">🛡️</div><h3>Pro License Management</h3><p>Device Key activation, public list on startup, local favorites, and external player (VLC / PiP).</p></div>
+  </div>
+</section>
+
+<section id="pricing">
+  <div class="section-head">
+    <div class="section-label">Official Licenses</div>
+    <h2>Activate your player today</h2>
+  </div>
+  <div class="pricing-grid">
+    <div class="price-card">
+      <div class="section-label" style="color:var(--muted)">Annual Plan</div>
+      <div class="price-tag">€9.99 <span>/ year</span></div>
+      <p style="font-size:13.5px;color:var(--muted)">Great for using the player on Web & Android.</p>
+      <ul class="price-list"><li>1 active Device Key (Web & APK)</li><li>Xtream Codes, M3U Link & public list</li><li>Favorites, history & fast search</li><li>Updates included for 12 months</li></ul>
+      <button type="button" class="btn-secondary" onclick="openBuyModal('annual')">Order annual key</button>
+    </div>
+    <div class="price-card featured">
+      <div class="section-label" style="color:var(--gold)">Best Value · Lifetime</div>
+      <div class="price-tag">€19.99 <span>/ once</span></div>
+      <p style="font-size:13.5px;color:#dbe7ff">Pay once, enjoy the player with no renewal.</p>
+      <ul class="price-list"><li>Permanent activation with no expiry</li><li>Cloud sync & Admin playlists</li><li>Priority support & future features</li><li>Web, Mobile & Android APK compatible</li></ul>
+      <button type="button" class="btn-primary" onclick="openBuyModal('lifetime')">Order Lifetime license</button>
+    </div>
+  </div>
+</section>
+
+<section id="support">
+  <div class="section-head">
+    <div class="section-label">Help & Legal Info</div>
+    <h2>Support & Terms of Use</h2>
+  </div>
+  <div class="support-grid">
+    <div class="support-card">
+      <div class="section-label">Customer Support</div>
+      <h3 style="font-family:'Syne',sans-serif;font-size:20px;margin-bottom:8px;">Questions or lost key?</h3>
+      <p style="font-size:13.5px;color:var(--muted);margin-bottom:18px;">
+        Our team helps you with license activation, Android APK setup, or loading Xtream / M3U lists.
+      </p>
+      <div style="display:flex;flex-direction:column;gap:10px;margin-top:auto;">
+        <button type="button" class="btn-primary" style="width:100%;" onclick="contactSupportWhatsApp()">💬 Contact on WhatsApp</button>
+        <a href="mailto:support@rich-iptv.com?subject=RICH%20IPTV%20Support" class="btn-secondary" style="width:100%;">✉ Send an email</a>
+      </div>
+    </div>
+
+    <div class="support-card">
+      <div class="section-label" style="color:var(--gold)">Terms of Use</div>
+      <h3 style="font-family:'Syne',sans-serif;font-size:20px;margin-bottom:4px;">Read before activation</h3>
+      <ul class="terms-list">
+        <li><strong>Media player only:</strong> RICH IPTV does not provide, sell, or host any TV channels or IPTV subscriptions.</li>
+        <li><strong>Personal license:</strong> 1 Device Key equals 1 active device at a time (Web or Android APK).</li>
+        <li><strong>Duration & validity:</strong> Annual is valid for 12 months; Lifetime has no expiration date.</li>
+        <li><strong>Refunds:</strong> once a license key is issued and activated, no refunds are granted except for verified player defects.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<div id="buy-modal" style="display:none;position:fixed;inset:0;z-index:9998;background:rgba(4,7,17,0.82);backdrop-filter:blur(8px);align-items:center;justify-content:center;padding:16px;">
+  <div style="width:min(460px,100%);background:#0b1222;border:1px solid rgba(0,229,255,0.35);border-radius:22px;padding:24px;box-shadow:0 24px 60px rgba(0,0,0,0.7);">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <strong id="buy-modal-title" style="font-family:'Syne',sans-serif;font-size:19px;">Order your license</strong>
+      <button type="button" class="btn-sm" onclick="closeBuyModal()">✕</button>
+    </div>
+    <p id="buy-modal-sub" style="font-size:13.5px;color:var(--muted);margin-bottom:18px;"></p>
+    <div style="display:flex;flex-direction:column;gap:10px;">
+      <button type="button" class="btn-primary" style="width:100%;" onclick="payManual()">💬 Order via WhatsApp</button>
+      <a href="#support" class="btn-secondary" style="width:100%;" onclick="closeBuyModal()">View terms of use</a>
+    </div>
+  </div>
+</div>
+
 <footer>
-  <div>© 2026 RICH IPTV · Lecteur multimédia uniquement</div>
-  <div><a href="#activation">Licence</a><a href="admin.html">Admin</a></div>
+  <div>© 2026 <strong>RICH IPTV</strong> · Media player only (no content provided).</div>
+  <div>
+    <a href="#activation">License</a>
+    <a href="#download">Android APK</a>
+    <a href="#support">Support & Terms</a>
+    <a href="admin.html">Admin</a>
+  </div>
 </footer>
 
 <script>
   const SB_URL  = 'https://wpsuymaeqwgwogjcdmvg.supabase.co';
   const SB_ANON = 'sb_publishable_V_jNtRcP71YBzd3UIUtKNQ_uwbKXB8b';
-  const STORAGE = { key:'rich_iptv_device_key', pl:'rich_iptv_playlists_v5', fav:'rich_iptv_favorites_v5', hist:'rich_iptv_history_v5' };
-
-  const readJSON = (k, fb) => {
-    try { const v = JSON.parse(localStorage.getItem(k) || 'null'); return Array.isArray(fb) ? (Array.isArray(v) ? v : fb) : (v ?? fb); }
-    catch (_) { return fb; }
+  const WHATSAPP_NUMBER = '212600000000';
+  const PUBLIC_PLAYLIST = { name: 'IPTV-org Public', url: 'https://iptv-org.github.io/iptv/index.m3u' };
+  const STORAGE = {
+    key: 'rich_iptv_device_key',
+    pl: 'rich_iptv_playlists_v6',
+    lastM3u: 'rich_iptv_last_m3u_v6',
+    fav: 'rich_iptv_favorites_v5',
+    hist: 'rich_iptv_history_v5'
   };
+  const LANG_STORAGE = 'rich_iptv_lang_v6';
+  const RTL_LANGS = new Set(['ar']);
+  const DEFAULT_TITLE = 'RICH IPTV — Premium IPTV Player (Web & Android)';
+
+  try {
+    localStorage.removeItem('rich_iptv_playlists_v5');
+    localStorage.removeItem(STORAGE.pl);
+  } catch (_) {}
+
+  const I18N = {
+    en: {
+      navPlayer: 'Web Player', navApk: 'Android APK', navPricing: 'Licenses', navSupport: 'Support & Terms', navCta: 'Activate',
+      pillLocked: 'License: locked', pillActive: 'License: active',
+      heroTitleHtml: 'Your ultra-smooth <span class="accent">IPTV</span> player, everywhere.',
+      heroSub: 'Dynamic UI, fast HLS startup, Xtream Codes, saved M3U link, public list on unlock, and native mobile landscape mode.',
+      btnActivate: '🔑 Activate license', btnApk: '⬇ Download Android APK',
+      actTitle: 'Verify and unlock my player', actBtn: 'Unlock player',
+      m3uPlaceholder: 'Paste an .m3u / .m3u8 link...', m3uLoad: 'Load M3U', publicBtn: '📺 Public List',
+      searchPlaceholder: 'Search a channel...',
+      tabChannels: 'Channels', tabFavorites: 'Favorites', tabHistory: 'Recent', tabPlaylists: 'Lists',
+      lockedStatus: 'Locked', noChannel: 'No channel', licRequired: 'License required',
+      lockBtn: '🔒 Lock', reloadBtn: '↻ Reload', copyToast: 'URL copied'
+    },
+    fr: {
+      navPlayer: 'Lecteur Web', navApk: 'APK Android', navPricing: 'Licences', navSupport: 'Support & Conditions', navCta: 'Activer',
+      pillLocked: 'Licence : verrouillée', pillActive: 'Licence : active',
+      heroTitleHtml: 'Votre lecteur <span class="accent">IPTV</span> ultra-fluide, partout.',
+      heroSub: 'Interface dynamique, démarrage HLS rapide, Xtream Codes, Lien M3U sauvegardé, liste publique au démarrage et mode paysage mobile natif.',
+      btnActivate: '🔑 Activer ma licence', btnApk: '⬇ Télécharger APK Android',
+      actTitle: 'Vérifier et débloquer mon lecteur', actBtn: 'Activer le player',
+      m3uPlaceholder: 'Coller un lien .m3u / .m3u8...', m3uLoad: 'Charger M3U', publicBtn: '📺 Liste Publique',
+      searchPlaceholder: 'Rechercher une chaîne...',
+      tabChannels: 'Chaînes', tabFavorites: 'Favoris', tabHistory: 'Récent', tabPlaylists: 'Listes',
+      lockedStatus: 'Verrouillé', noChannel: 'Aucune chaîne', licRequired: 'Licence requise',
+      lockBtn: '🔒 Verrouiller', reloadBtn: '↻ Recharger', copyToast: 'URL copiée'
+    },
+    ar: {
+      navPlayer: 'مشغل الويب', navApk: 'تطبيق أندرويد', navPricing: 'التراخيص', navSupport: 'الدعم والشروط', navCta: 'تفعيل',
+      pillLocked: 'الترخيص: مقفل', pillActive: 'الترخيص: مفعل',
+      heroTitleHtml: 'مشغل <span class="accent">IPTV</span> فائق السرعة في كل مكان.',
+      heroSub: 'واجهة ديناميكية، تشغيل HLS سريع، Xtream Codes، حفظ رابط M3U، قائمة عامة تلقائية ووضع أفقي للهاتف.',
+      btnActivate: '🔑 تفعيل الترخيص', btnApk: '⬇ تحميل APK أندرويد',
+      actTitle: 'التحقق وفتح المشغل', actBtn: 'تفعيل المشغل',
+      m3uPlaceholder: 'الصق رابط .m3u أو .m3u8...', m3uLoad: 'تحميل M3U', publicBtn: '📺 القائمة العامة',
+      searchPlaceholder: 'ابحث عن قناة...',
+      tabChannels: 'القنوات', tabFavorites: 'المفضلة', tabHistory: 'الأخيرة', tabPlaylists: 'القوائم',
+      lockedStatus: 'مقفل', noChannel: 'لا توجد قناة', licRequired: 'الترخيص مطلوب',
+      lockBtn: '🔒 قفل', reloadBtn: '↻ إعادة التحميل', copyToast: 'تم نسخ الرابط'
+    },
+    es: {
+      navPlayer: 'Reproductor Web', navApk: 'APK Android', navPricing: 'Licencias', navSupport: 'Soporte y Términos', navCta: 'Activar',
+      pillLocked: 'Licencia: bloqueada', pillActive: 'Licencia: activa',
+      heroTitleHtml: 'Tu reproductor <span class="accent">IPTV</span> ultrarrápido, en todas partes.',
+      heroSub: 'Interfaz dinámica, inicio HLS rápido, Xtream Codes, enlace M3U guardado, lista pública al activar y modo horizontal.',
+      btnActivate: '🔑 Activar licencia', btnApk: '⬇ Descargar APK Android',
+      actTitle: 'Verificar y desbloquear mi reproductor', actBtn: 'Activar reproductor',
+      m3uPlaceholder: 'Pega un enlace .m3u / .m3u8...', m3uLoad: 'Cargar M3U', publicBtn: '📺 Lista Pública',
+      searchPlaceholder: 'Buscar un canal...',
+      tabChannels: 'Canales', tabFavorites: 'Favoritos', tabHistory: 'Reciente', tabPlaylists: 'Listas',
+      lockedStatus: 'Bloqueado', noChannel: 'Sin canal', licRequired: 'Licencia requerida',
+      lockBtn: '🔒 Bloquear', reloadBtn: '↻ Recargar', copyToast: 'URL copiada'
+    },
+    de: {
+      navPlayer: 'Web-Player', navApk: 'Android APK', navPricing: 'Lizenzen', navSupport: 'Support & AGB', navCta: 'Aktivieren',
+      pillLocked: 'Lizenz: gesperrt', pillActive: 'Lizenz: aktiv',
+      heroTitleHtml: 'Dein ultraschneller <span class="accent">IPTV</span>-Player, überall.',
+      heroSub: 'Dynamische UI, schneller HLS-Start, Xtream Codes, gespeicherter M3U-Link, öffentliche Liste und Querformat.',
+      btnActivate: '🔑 Lizenz aktivieren', btnApk: '⬇ Android APK laden',
+      actTitle: 'Lizenz prüfen & Player freischalten', actBtn: 'Player aktivieren',
+      m3uPlaceholder: '.m3u / .m3u8-Link einfügen...', m3uLoad: 'M3U laden', publicBtn: '📺 Öffentliche Liste',
+      searchPlaceholder: 'Sender suchen...',
+      tabChannels: 'Sender', tabFavorites: 'Favoriten', tabHistory: 'Verlauf', tabPlaylists: 'Listen',
+      lockedStatus: 'Gesperrt', noChannel: 'Kein Sender', licRequired: 'Lizenz erforderlich',
+      lockBtn: '🔒 Sperren', reloadBtn: '↻ Neu laden', copyToast: 'URL kopiert'
+    },
+    it: {
+      navPlayer: 'Player Web', navApk: 'APK Android', navPricing: 'Licenze', navSupport: 'Supporto e Termini', navCta: 'Attiva',
+      pillLocked: 'Licenza: bloccata', pillActive: 'Licenza: attiva',
+      heroTitleHtml: 'Il tuo player <span class="accent">IPTV</span> ultra-fluido, ovunque.',
+      heroSub: 'UI dinamica, avvio HLS rapido, Xtream Codes, link M3U salvato, lista pubblica all’attivazione e modalità orizzontale.',
+      btnActivate: '🔑 Attiva licenza', btnApk: '⬇ Scarica APK Android',
+      actTitle: 'Verifica e sblocca il player', actBtn: 'Attiva player',
+      m3uPlaceholder: 'Incolla un link .m3u / .m3u8...', m3uLoad: 'Carica M3U', publicBtn: '📺 Lista Pubblica',
+      searchPlaceholder: 'Cerca un canale...',
+      tabChannels: 'Canali', tabFavorites: 'Preferiti', tabHistory: 'Recenti', tabPlaylists: 'Liste',
+      lockedStatus: 'Bloccato', noChannel: 'Nessun canale', licRequired: 'Licenza richiesta',
+      lockBtn: '🔒 Blocca', reloadBtn: '↻ Ricarica', copyToast: 'URL copiato'
+    }
+  };
+
+  let currentLang = 'en';
+
+  function setLanguage(lang) {
+    if (!lang || !I18N[lang]) return;
+    currentLang = lang;
+    const t = I18N[currentLang];
+
+    document.documentElement.lang = currentLang;
+    document.documentElement.dir = RTL_LANGS.has(currentLang) ? 'rtl' : 'ltr';
+    try { localStorage.setItem(LANG_STORAGE, currentLang); } catch (_) {}
+
+    ['fr', 'en', 'ar'].forEach(code => {
+      document.getElementById('lang-' + code)?.classList.toggle('active', currentLang === code);
+    });
+
+    const moreSel = document.getElementById('lang-more');
+    if (moreSel) {
+      const isExtra = !['fr', 'en', 'ar'].includes(currentLang);
+      moreSel.value = isExtra ? currentLang : '';
+      moreSel.style.borderColor = isExtra ? 'var(--cyan)' : 'var(--border)';
+    }
+
+    const navLinks = document.querySelectorAll('.nav-links a');
+    if (navLinks[0]) navLinks[0].textContent = t.navPlayer;
+    if (navLinks[1]) navLinks[1].textContent = t.navApk;
+    if (navLinks[2]) navLinks[2].textContent = t.navPricing;
+    if (navLinks[3]) navLinks[3].textContent = t.navSupport;
+
+    const cta = document.querySelector('.nav-cta');
+    if (cta) cta.textContent = t.navCta;
+
+    const h1 = document.querySelector('#hero h1');
+    if (h1) h1.innerHTML = t.heroTitleHtml;
+    const sub = document.querySelector('.hero-sub');
+    if (sub) sub.textContent = t.heroSub;
+
+    const actLinks = document.querySelectorAll('.hero-actions a');
+    if (actLinks[0]) actLinks[0].textContent = t.btnActivate;
+    if (actLinks[1]) actLinks[1].textContent = t.btnApk;
+
+    const actH2 = document.querySelector('#activation h2');
+    if (actH2) actH2.textContent = t.actTitle;
+    const btnCheck = document.getElementById('btn-check-lic');
+    if (btnCheck && !btnCheck.disabled) btnCheck.textContent = t.actBtn;
+
+    const m3uInput = document.getElementById('m3u-url');
+    if (m3uInput) m3uInput.placeholder = t.m3uPlaceholder;
+    const m3uBtn = document.querySelector('#m3u-box .btn-sm.grad');
+    if (m3uBtn) m3uBtn.textContent = t.m3uLoad;
+
+    const pubBtn = document.getElementById('btn-public-toggle');
+    if (pubBtn) pubBtn.textContent = t.publicBtn;
+
+    const search = document.getElementById('ch-search');
+    if (search) search.placeholder = t.searchPlaceholder;
+
+    const tabMap = { channels: t.tabChannels, favorites: t.tabFavorites, history: t.tabHistory, playlists: t.tabPlaylists };
+    Object.entries(tabMap).forEach(([id, label]) => {
+      const el = document.getElementById('tab-' + id);
+      if (el) el.textContent = label;
+    });
+
+    const reloadBtn = document.getElementById('btn-reload-stream');
+    if (reloadBtn) reloadBtn.textContent = t.reloadBtn;
+
+    const lockTopBtn = document.querySelector('.player-top .btn-sm.danger');
+    if (lockTopBtn) lockTopBtn.textContent = t.lockBtn;
+
+    const pill = document.getElementById('nav-lic-pill');
+    if (pill) pill.textContent = isLicensed ? t.pillActive : t.pillLocked;
+
+    if (!isLicensed) {
+      const st = document.getElementById('stream-status');
+      if (st) st.textContent = t.lockedStatus;
+      const np = document.getElementById('now-playing');
+      if (np) np.textContent = t.noChannel;
+      const ns = document.getElementById('now-sub');
+      if (ns) ns.textContent = t.licRequired;
+    }
+  }
+
+  const CHECKOUT_PLANS = {
+    annual:   { label: 'Annual License (12 months)', price: '€9.99' },
+    lifetime: { label: 'Lifetime License (no expiry)', price: '€19.99' }
+  };
+  let selectedPlan = 'annual';
+
+  function openBuyModal(plan) {
+    selectedPlan = CHECKOUT_PLANS[plan] ? plan : 'annual';
+    const info = CHECKOUT_PLANS[selectedPlan];
+    document.getElementById('buy-modal-title').textContent = info.label;
+    document.getElementById('buy-modal-sub').textContent =
+      `Price: ${info.price}. Click below to get payment instructions and your activation key.`;
+    document.getElementById('buy-modal').style.display = 'flex';
+  }
+  function closeBuyModal() { document.getElementById('buy-modal').style.display = 'none'; }
+  function payManual() {
+    const info = CHECKOUT_PLANS[selectedPlan];
+    const msg = encodeURIComponent(`Hello, I would like to order: ${info.label} (${info.price}) for RICH IPTV.`);
+    window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${msg}`, '_blank', 'noopener,noreferrer');
+  }
+  function contactSupportWhatsApp() {
+    const msg = encodeURIComponent(`Hello, I need help with RICH IPTV.`);
+    window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${msg}`, '_blank', 'noopener,noreferrer');
+  }
+
+  const readJSON = (k, fb) => { try { const v = JSON.parse(localStorage.getItem(k) || 'null'); return Array.isArray(fb) ? (Array.isArray(v) ? v : fb) : (v ?? fb); } catch (_) { return fb; } };
   const esc = s => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
   const isSafeUrl = u => /^https?:\/\//i.test(String(u || '').trim());
+  const initials = name => String(name || 'TV').replace(/[^a-zA-Z0-9\s]/g,'').trim().split(/\s+/).slice(0,2).map(w => w[0]?.toUpperCase() || '').join('') || 'TV';
 
-  let hls = null, retryCount = 0, activeTab = 'channels';
-  let playlists = readJSON(STORAGE.pl, []);
-  let favorites = readJSON(STORAGE.fav, []);
-  let historyItems = readJSON(STORAGE.hist, []);
+  const isBlockedChannel = (ch) => /be[\s._-]*in|\bbeinsport/i.test(`${ch?.name || ''} ${ch?.group || ''}`);
+  const sanitizeChannels = (arr) => (Array.isArray(arr) ? arr.filter(c => c && !isBlockedChannel(c)) : []);
+
+  let hls = null, retryCount = 0, activeTab = 'channels', isLicensed = false, paybarDismissed = false;
+  let playlists = [], favorites = sanitizeChannels(readJSON(STORAGE.fav, [])), historyItems = sanitizeChannels(readJSON(STORAGE.hist, []));
   let channels = [], visibleItems = [], currentChannel = null, currentIndex = -1;
 
   const toast = (m) => { const t = document.getElementById('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(window.__tt); window.__tt = setTimeout(() => t.classList.remove('show'), 2500); };
-  const setStatus = (txt, cls='') => { const b = document.getElementById('stream-status'); b.textContent = txt; b.className = 'status-badge' + (cls ? ' ' + cls : ''); };
-  const saveStorage = () => {
-    try {
-      localStorage.setItem(STORAGE.pl, JSON.stringify(playlists));
-      localStorage.setItem(STORAGE.fav, JSON.stringify(favorites));
-      localStorage.setItem(STORAGE.hist, JSON.stringify(historyItems));
-    } catch (_) {}
-  };
+  const setStatus = (txt, cls='') => { const b = document.getElementById('stream-status'); b.textContent = txt; b.className = 'status-badge' + (cls ? ' ' + cls : ''); const sp = document.getElementById('video-spinner'); if (sp) sp.classList.toggle('show', /load|retry|connect/i.test(txt)); };
+  const setCodecBadge = (txt) => { const el = document.getElementById('stream-codec'); if (el) el.textContent = txt; };
+  const saveStorage = () => { try { localStorage.setItem(STORAGE.pl, JSON.stringify(playlists)); localStorage.setItem(STORAGE.fav, JSON.stringify(favorites)); localStorage.setItem(STORAGE.hist, JSON.stringify(historyItems)); } catch (_) {} };
+  const syncPaybarVisibility = () => { const bar = document.getElementById('floating-paybar'); if (bar) bar.classList.toggle('hidden', isLicensed || paybarDismissed); };
+  function dismissPaybar() { paybarDismissed = true; syncPaybarVisibility(); }
 
-  function toggleMore() {
-    const d = document.getElementById('more-drawer');
-    d.classList.toggle('open');
-    document.getElementById('btn-more').classList.toggle('active', d.classList.contains('open'));
+  function restoreLastM3U() {
+    try {
+      const saved = (localStorage.getItem(STORAGE.lastM3u) || '').trim();
+      const input = document.getElementById('m3u-url');
+      if (input && saved && isSafeUrl(saved)) input.value = saved;
+    } catch (_) {}
   }
 
-  async function forceHorizontal() {
-    const wrap = document.getElementById('video-wrap');
-    try { if (wrap.requestFullscreen && !document.fullscreenElement) await wrap.requestFullscreen(); } catch (_) {}
-    try {
-      if (screen.orientation?.lock) { await screen.orientation.lock('landscape'); toast('Mode paysage activé'); return; }
-    } catch (_) {}
-    if (window.matchMedia('(orientation: portrait)').matches) {
-      document.body.classList.add('force-landscape');
-      wrap.classList.add('rotated');
-      toast('Paysage forcé');
-    }
-  }
-  function exitHorizontal() {
-    document.body.classList.remove('force-landscape');
-    document.getElementById('video-wrap')?.classList.remove('rotated');
-    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  function clearPlayerMemory() {
+    channels = []; visibleItems = []; currentChannel = null; currentIndex = -1;
+    if (hls) { hls.destroy(); hls = null; }
+    const v = document.getElementById('iptv-video'); if (v) { v.pause(); v.removeAttribute('src'); v.load(); }
+    document.getElementById('player-list').innerHTML = '';
+    document.getElementById('ch-count').textContent = '0';
+    document.getElementById('now-playing').textContent = I18N[currentLang].noChannel;
+    document.getElementById('now-sub').textContent = I18N[currentLang].licRequired;
+    setCodecBadge('HLS');
+    setStatus(I18N[currentLang].lockedStatus);
   }
 
   function unlockPlayer(infoText) {
-    document.getElementById('player-app').classList.add('unlocked');
+    isLicensed = true; document.title = '▶ Active License — RICH IPTV'; syncPaybarVisibility();
+    restoreLastM3U();
+    const app = document.getElementById('player-app'); app.classList.add('unlocked');
     document.getElementById('player-meta').textContent = infoText;
-    const pill = document.getElementById('nav-lic-pill');
-    pill.textContent = 'Licence : active'; pill.classList.add('active');
-    if (historyItems.length) { channels = [...historyItems]; renderList(); updateCurrentFavBtn(); }
-    else loadDemoStreams(false);
+    const pill = document.getElementById('nav-lic-pill'); pill.textContent = I18N[currentLang].pillActive; pill.classList.add('active');
+    renderList();
+    app.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    loadPlaylistChannels(PUBLIC_PLAYLIST);
   }
-  function lockPlayer() {
-    exitHorizontal();
+  function lockPlayer(silent = false) {
+    isLicensed = false; document.title = DEFAULT_TITLE; syncPaybarVisibility(); exitHorizontal();
     try { localStorage.removeItem(STORAGE.key); } catch (_) {}
+    clearPlayerMemory();
     document.getElementById('player-app').classList.remove('unlocked');
-    const pill = document.getElementById('nav-lic-pill');
-    pill.textContent = 'Licence : verrouillée'; pill.classList.remove('active');
-    if (hls) { hls.destroy(); hls = null; }
-    const v = document.getElementById('iptv-video');
-    v.pause(); v.removeAttribute('src'); v.load();
-    toast('Session verrouillée');
+    const pill = document.getElementById('nav-lic-pill'); pill.textContent = I18N[currentLang].pillLocked; pill.classList.remove('active');
+    if (!silent) toast('Session locked');
   }
 
-  async function verifyLicenseKey(silent=false) {
-    const key = (document.getElementById('check-device-key').value || '').trim().toUpperCase();
+  async function verifyLicenseKey(silent = false, overrideKey = '') {
+    const input = document.getElementById('check-device-key');
+    const key = String(overrideKey || input.value || '').trim().toUpperCase();
     const out = document.getElementById('license-result');
     const btn = document.getElementById('btn-check-lic');
-    if (!key) { out.className='license-result bad'; out.textContent='Veuillez saisir une Device Key.'; return; }
+    if (!key) { lockPlayer(true); out.className='license-result bad'; out.textContent='Please enter a Device Key to show the player.'; return; }
 
-    btn.disabled = true; btn.textContent = 'Vérification...';
+    btn.disabled = true; btn.textContent = 'Checking...';
     try {
       let lic = null;
-      const r = await fetch(`${SB_URL}/rest/v1/licenses?device_key=eq.${encodeURIComponent(key)}&select=device_key,plan,status,expires_at&limit=1`, {
-        headers: { apikey: SB_ANON, Authorization: `Bearer ${SB_ANON}` }
-      }).catch(() => null);
+      const r = await fetch(`${SB_URL}/rest/v1/licenses?device_key=eq.${encodeURIComponent(key)}&select=device_key,plan,status,expires_at&limit=1`, { headers: { apikey: SB_ANON, Authorization: `Bearer ${SB_ANON}` } }).catch(() => null);
       if (r?.ok) { const rows = await r.json(); if (rows?.length) lic = rows[0]; }
       if (!lic) {
         const cr = await fetch('codes.json').catch(() => null);
-        if (cr?.ok) {
-          const codes = await cr.json();
-          const mk = Object.keys(codes || {}).find(k => k.toUpperCase() === key);
-          if (mk) lic = { device_key: key, plan: codes[mk].plan || 'vip', status: 'active', expires_at: codes[mk].expires_at || null };
-        }
+        if (cr?.ok) { const codes = await cr.json(); const mk = Object.keys(codes || {}).find(k => k.toUpperCase() === key); if (mk) lic = { device_key: key, plan: codes[mk].plan || 'vip', status: 'active', expires_at: codes[mk].expires_at || null }; }
       }
-      if (!lic && key === 'RICH-DEMO-2026') lic = { device_key: key, plan: 'demo', status: 'active', expires_at: null };
 
       const valid = lic && lic.status === 'active' && (!lic.expires_at || new Date(lic.expires_at) > new Date());
-      if (!valid) { out.className='license-result bad'; out.textContent='✗ Clé invalide, expirée ou révoquée.'; return; }
+      if (!valid) { lockPlayer(true); out.className='license-result bad'; out.textContent='✗ Invalid, expired, or revoked key.'; return; }
 
+      input.value = key;
       try { localStorage.setItem(STORAGE.key, key); } catch (_) {}
-      const expLabel = lic.expires_at ? new Date(lic.expires_at).toLocaleDateString('fr-FR') : 'À vie';
-      out.className='license-result ok'; out.textContent=`✓ Licence active (${lic.plan}) — Exp : ${expLabel}.`;
-      unlockPlayer(`Clé ${key} · Plan ${lic.plan} · Exp: ${expLabel}`);
-      if (!silent) toast('Player débloqué !');
-    } finally { btn.disabled = false; btn.textContent = 'Activer le player'; }
+      const expLabel = lic.expires_at ? new Date(lic.expires_at).toLocaleDateString('en-US') : 'Lifetime';
+      out.className='license-result ok'; out.textContent=`✓ Active license (${lic.plan}) — Exp: ${expLabel}.`;
+      unlockPlayer(`Key ${key} · Plan ${lic.plan} · Exp: ${expLabel}`);
+      if (!silent) toast('Player unlocked · Public list loaded');
+    } finally { btn.disabled = false; btn.textContent = I18N[currentLang].actBtn; }
   }
+
+  function setSourceMode(mode) {
+    if (!isLicensed) return;
+    const xtBox = document.getElementById('xtream-box');
+    const m3uBox = document.getElementById('m3u-box');
+    const xtBtn = document.getElementById('btn-xtream-toggle');
+    const m3uBtn = document.getElementById('btn-m3u-toggle');
+
+    if (mode === 'xtream') {
+      const open = !xtBox.classList.contains('open');
+      xtBox.classList.toggle('open', open);
+      xtBtn.classList.toggle('active', open);
+      m3uBox.classList.remove('open');
+      m3uBtn.classList.remove('active');
+    } else if (mode === 'm3u') {
+      restoreLastM3U();
+      const open = !m3uBox.classList.contains('open');
+      m3uBox.classList.toggle('open', open);
+      m3uBtn.classList.toggle('active', open);
+      xtBox.classList.remove('open');
+      xtBtn.classList.remove('active');
+    }
+  }
+
+  function normalizeHost(raw) {
+    let h = String(raw || '').trim().replace(/\/+$/, '');
+    if (h && !/^https?:\/\//i.test(h)) h = 'http://' + h;
+    return h;
+  }
+
+  async function loadXtreamPlaylist() {
+    if (!isLicensed) return;
+    const host = normalizeHost(document.getElementById('xt-host').value);
+    const user = (document.getElementById('xt-user').value || '').trim();
+    const pass = (document.getElementById('xt-pass').value || '').trim();
+    if (!isSafeUrl(host) || !user || !pass) return toast('Enter Server, Username, and Password');
+
+    const btn = document.getElementById('btn-xt-load');
+    btn.disabled = true; btn.textContent = '...'; setStatus('Connecting Xtream...');
+    try {
+      const apiUrl = `${host}/player_api.php?username=${encodeURIComponent(user)}&password=${encodeURIComponent(pass)}&action=get_live_streams`;
+      const res = await fetch(apiUrl);
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const data = await res.json();
+      if (!Array.isArray(data) || !data.length) throw new Error('No channels');
+
+      const cats = new Map();
+      const catRes = await fetch(`${host}/player_api.php?username=${encodeURIComponent(user)}&password=${encodeURIComponent(pass)}&action=get_live_categories`).catch(() => null);
+      if (catRes?.ok) {
+        const catRows = await catRes.json().catch(() => []);
+        if (Array.isArray(catRows)) catRows.forEach(c => cats.set(String(c.category_id), c.category_name));
+      }
+
+      channels = sanitizeChannels(data.map(item => ({
+        name: item.name || 'Xtream Channel',
+        group: cats.get(String(item.category_id)) || 'Xtream Live',
+        url: `${host}/live/${encodeURIComponent(user)}/${encodeURIComponent(pass)}/${encodeURIComponent(item.stream_id)}.m3u8`
+      })));
+
+      const plEntry = { name: `Xtream · ${user}`, url: apiUrl };
+      if (!playlists.some(p => p.url === apiUrl)) { playlists.unshift(plEntry); saveStorage(); }
+      switchTab('channels');
+      if (channels[0]) playChannel(channels[0], 0);
+      toast(`${channels.length} Xtream channels loaded`);
+    } catch (_) {
+      setStatus('Xtream Error', 'err');
+      toast('Xtream failed (credentials or CORS/HTTPS blocked)');
+    } finally { btn.disabled = false; btn.textContent = 'Load'; }
+  }
+
+  function loadCustomM3U() {
+    if (!isLicensed) return;
+    const url = (document.getElementById('m3u-url').value || '').trim();
+    if (!isSafeUrl(url)) return toast('Invalid M3U link');
+    try { localStorage.setItem(STORAGE.lastM3u, url); } catch (_) {}
+    let hostLabel = 'M3U';
+    try { hostLabel = new URL(url).hostname; } catch (_) {}
+    const pl = { name: `M3U · ${hostLabel}`, url };
+    playlists = [pl, ...playlists.filter(p => p.url !== url)];
+    saveStorage();
+    loadPlaylistChannels(pl);
+  }
+
+  async function forceHorizontal() {
+    if (!isLicensed) return; const wrap = document.getElementById('video-wrap');
+    try { if (wrap.requestFullscreen && !document.fullscreenElement) await wrap.requestFullscreen(); } catch (_) {}
+    try { if (screen.orientation?.lock) { await screen.orientation.lock('landscape'); toast('Landscape enabled'); return; } } catch (_) {}
+    if (window.matchMedia('(orientation: portrait)').matches) { document.body.classList.add('force-landscape'); wrap.classList.add('rotated'); toast('Landscape forced'); }
+  }
+  function exitHorizontal() { document.body.classList.remove('force-landscape'); document.getElementById('video-wrap')?.classList.remove('rotated'); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); }
 
   function parseM3U(txt) {
     const out = []; let name = '', group = '';
     for (const raw of txt.split(/\r?\n/)) {
       const l = raw.trim(); if (!l) continue;
-      if (l.startsWith('#EXTINF:')) {
-        group = (l.match(/group-title="([^"]*)"/i) || [])[1] || '';
-        name = l.split(',').pop().trim() || 'Chaîne';
-      } else if (!l.startsWith('#') && isSafeUrl(l)) {
-        out.push({ name: name || 'Flux', group, url: l }); name=''; group='';
+      if (l.startsWith('#EXTINF:')) { group = (l.match(/group-title="([^"]*)"/i) || [])[1] || ''; name = l.split(',').pop().trim() || 'Channel'; }
+      else if (!l.startsWith('#') && isSafeUrl(l)) {
+        const item = { name: name || 'Stream', group, url: l };
+        if (!isBlockedChannel(item)) out.push(item);
+        name=''; group='';
       }
     }
     return out;
   }
 
   async function loadPlaylistChannels(pl) {
-    if (!pl?.url || !isSafeUrl(pl.url)) return toast('URL de playlist invalide');
-    setStatus('Chargement...');
+    if (!isLicensed || !pl?.url || !isSafeUrl(pl.url)) return;
+    setStatus('Loading...');
+    if (!playlists.some(p => p.url === pl.url)) { playlists.unshift(pl); saveStorage(); }
     try {
       const r = await fetch(pl.url);
       const t = await r.text();
-      const parsed = (t.includes('#EXTM3U') || t.includes('#EXTINF')) ? parseM3U(t) : [{ name: pl.name || 'Flux', group:'Direct', url: pl.url }];
-      channels = parsed.length ? parsed : [{ name: pl.name || 'Flux', group:'Direct', url: pl.url }];
+      channels = (t.includes('#EXTM3U') || t.includes('#EXTINF')) ? parseM3U(t) : sanitizeChannels([{ name: pl.name || 'Stream', group:'Direct', url: pl.url }]);
     } catch (_) {
-      channels = [{ name: pl.name || 'Flux direct', group:'Direct', url: pl.url }];
-      toast('CORS détecté — utilisez .m3u local ou VLC/Ext');
+      channels = sanitizeChannels([{ name: pl.name || 'Direct stream', group:'Direct', url: pl.url }]);
     }
     switchTab('channels');
     if (channels[0]) playChannel(channels[0], 0);
   }
 
-  async function syncSupabasePlaylists() {
-    try {
-      const r = await fetch(`${SB_URL}/rest/v1/playlists?select=name,url&limit=50`, { headers: { apikey: SB_ANON, Authorization: `Bearer ${SB_ANON}` } });
-      const rows = await r.json();
-      let added = 0;
-      if (Array.isArray(rows)) rows.forEach(x => { if (isSafeUrl(x.url) && !playlists.some(p => p.url === x.url)) { playlists.unshift({ name:x.name||'Admin', url:x.url }); added++; } });
-      saveStorage(); switchTab('playlists'); toast(added ? `${added} liste(s) ajoutée(s)` : 'Déjà à jour');
-    } catch (_) { toast('Erreur sync'); }
-  }
-
-  function loadQuickM3U(name, url) {
-    const pl = { name, url };
-    if (!playlists.some(p => p.url === url)) { playlists.unshift(pl); saveStorage(); }
-    loadPlaylistChannels(pl);
-  }
-  function addAndLoadPlaylist() {
-    const url = (document.getElementById('pl-url').value || '').trim();
-    if (!isSafeUrl(url)) return toast('Collez une URL http(s) valide');
-    const pl = { name: `Liste ${playlists.length + 1}`, url };
-    playlists.unshift(pl); saveStorage(); document.getElementById('pl-url').value = '';
-    loadPlaylistChannels(pl);
-  }
-  function loadDemoStreams(auto=true) {
-    channels = [
-      { name:'Big Buck Bunny (HLS)', group:'Démo', url:'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8' },
-      { name:'Sintel 4K (HLS)', group:'Démo', url:'https://bitdash-a.akamaihd.net/content/sintel/hls/playlist.m3u8' }
-    ];
-    switchTab('channels'); if (auto) playChannel(channels[0], 0);
-  }
-  function importLocalM3U(e) {
-    const f = e.target.files?.[0]; if (!f) return;
-    const r = new FileReader();
-    r.onload = () => { const p = parseM3U(String(r.result||'')); if (!p.length) return toast('Aucun flux valide'); channels=p; switchTab('channels'); playChannel(channels[0],0); toast(`${p.length} chaînes`); };
-    r.readAsText(f); e.target.value='';
+  function loadPublicList() {
+    if (!isLicensed) return;
+    document.getElementById('xtream-box')?.classList.remove('open');
+    document.getElementById('m3u-box')?.classList.remove('open');
+    document.getElementById('btn-xtream-toggle')?.classList.remove('active');
+    document.getElementById('btn-m3u-toggle')?.classList.remove('active');
+    document.getElementById('btn-public-toggle')?.classList.add('active');
+    loadPlaylistChannels(PUBLIC_PLAYLIST);
   }
 
   const videoEl = document.getElementById('iptv-video');
-  videoEl.addEventListener('playing', () => setStatus('En direct', 'live'));
-  videoEl.addEventListener('error', () => {
-    if (!hls && currentChannel?.url) setStatus('Erreur flux', 'err');
-  });
+  videoEl.addEventListener('playing', () => { if (isLicensed) setStatus('LIVE', 'live'); });
+  videoEl.addEventListener('waiting', () => { if (isLicensed) setStatus('Loading...'); });
+  videoEl.addEventListener('error', () => { if (isLicensed && !hls && currentChannel?.url) setStatus('Stream error', 'err'); });
 
   function playChannel(ch, idx=-1, isRetry=false) {
-    if (!ch?.url || !isSafeUrl(ch.url)) return toast('URL de flux invalide');
+    if (!isLicensed || !ch?.url || !isSafeUrl(ch.url) || isBlockedChannel(ch)) return;
     currentChannel = ch; if (idx >= 0) currentIndex = idx; if (!isRetry) retryCount = 0;
     document.getElementById('now-playing').textContent = ch.name;
-    document.getElementById('now-sub').textContent = ch.group || 'En direct';
-    setStatus(isRetry ? 'Réessai...' : 'Chargement...');
+    document.getElementById('now-sub').textContent = ch.group || 'LIVE';
+    setStatus(isRetry ? 'Retrying...' : 'Loading...');
     if (hls) { hls.destroy(); hls = null; }
-
     if (window.Hls?.isSupported() && ch.url.includes('.m3u8')) {
-      hls = new Hls({
-        enableWorker:true, lowLatencyMode:true, startLevel:0,
-        maxBufferLength:6, maxMaxBufferLength:15, backBufferLength:5,
-        manifestLoadingTimeOut:4500, fragLoadingTimeOut:6000,
-        manifestLoadingMaxRetry:1, fragLoadingMaxRetry:2, startFragPrefetch:true
-      });
+      setCodecBadge('HLS');
+      hls = new Hls({ enableWorker:true, lowLatencyMode:true, startLevel:0, maxBufferLength:6, maxMaxBufferLength:15 });
       hls.loadSource(ch.url); hls.attachMedia(videoEl);
-      hls.on(Hls.Events.MANIFEST_PARSED, () => { setStatus('En direct', 'live'); videoEl.play().catch(()=>{}); });
-      hls.on(Hls.Events.ERROR, (_, d) => {
-        if (!d?.fatal) return;
-        if (retryCount < 1) { retryCount++; playChannel(ch, idx, true); } else setStatus('Bloqué / Hors ligne', 'err');
-      });
+      hls.on(Hls.Events.MANIFEST_PARSED, () => { setStatus('LIVE', 'live'); videoEl.play().catch(()=>{}); });
+      hls.on(Hls.Events.ERROR, (_, d) => { if (!d?.fatal) return; if (retryCount < 1) { retryCount++; playChannel(ch, idx, true); } else setStatus('Offline', 'err'); });
     } else {
-      videoEl.src = ch.url;
-      videoEl.play().catch(()=>{});
+      setCodecBadge('DIRECT');
+      videoEl.src = ch.url; videoEl.play().catch(()=>{});
     }
-
-    historyItems = [ch, ...historyItems.filter(x => x.url !== ch.url)].slice(0, 30);
+    historyItems = sanitizeChannels([ch, ...historyItems.filter(x => x.url !== ch.url)]).slice(0, 30);
     saveStorage(); updateCurrentFavBtn(); renderList();
   }
 
-  function zap(d) { if (!channels.length) return; const n = (currentIndex + d + channels.length) % channels.length; playChannel(channels[n], n); }
-  function toggleFavorite(ch) {
-    if (!ch?.url) return;
-    const ex = favorites.some(x => x.url === ch.url);
-    favorites = ex ? favorites.filter(x => x.url !== ch.url) : [ch, ...favorites];
-    saveStorage(); updateCurrentFavBtn(); renderList();
-  }
-  function toggleCurrentFav() { if (!currentChannel) return; toggleFavorite(currentChannel); }
-  function updateCurrentFavBtn() { const b = document.getElementById('btn-fav-current'); if (b) b.textContent = (currentChannel && favorites.some(f => f.url === currentChannel.url)) ? '★ Favori' : '☆ Favori'; }
-  function switchTab(t) { activeTab = t; ['channels','favorites','history','playlists'].forEach(id => document.getElementById('tab-'+id)?.classList.toggle('active', id===t)); renderList(); }
+  function retryCurrentChannel() { if (isLicensed && currentChannel) playChannel(currentChannel, currentIndex, true); }
+  function zap(d) { if (!isLicensed || !channels.length) return; const n = (currentIndex + d + channels.length) % channels.length; playChannel(channels[n], n); }
+  function toggleFavorite(ch) { if (!isLicensed || !ch?.url || isBlockedChannel(ch)) return; const ex = favorites.some(x => x.url === ch.url); favorites = ex ? favorites.filter(x => x.url !== ch.url) : [ch, ...favorites]; saveStorage(); updateCurrentFavBtn(); renderList(); }
+  function toggleCurrentFav() { if (isLicensed && currentChannel) toggleFavorite(currentChannel); }
+  function updateCurrentFavBtn() { const b = document.getElementById('btn-fav-current'); if (b) b.textContent = (currentChannel && favorites.some(f => f.url === currentChannel.url)) ? '★ Favorite' : '☆ Favorite'; }
+  function switchTab(t) { if (!isLicensed) return; activeTab = t; ['channels','favorites','history','playlists'].forEach(id => document.getElementById('tab-'+id)?.classList.toggle('active', id===t)); renderList(); }
 
   function renderList() {
-    const q = (document.getElementById('ch-search').value || '').toLowerCase();
-    const box = document.getElementById('player-list');
+    if (!isLicensed) return;
+    const q = (document.getElementById('ch-search').value || '').toLowerCase(); const box = document.getElementById('player-list');
+    const prevScroll = box.scrollTop;
     if (activeTab === 'playlists') {
-      visibleItems = playlists;
-      document.getElementById('ch-count').textContent = playlists.length;
-      box.innerHTML = playlists.map((p, i) => `
-        <div class="row-item">
-          <button type="button" class="ch-play" data-action="load-pl" data-idx="${i}"><strong>${esc(p.name)}</strong><span class="ch-cat mono">${esc(p.url)}</span></button>
-          <button type="button" class="btn-sm danger" data-action="del-pl" data-idx="${i}">✕</button>
-        </div>`).join('') || '<div style="color:var(--muted);font-size:12.5px">Aucune liste</div>';
+      visibleItems = playlists; document.getElementById('ch-count').textContent = playlists.length;
+      box.innerHTML = playlists.map((p, i) => `<div class="row-item"><button type="button" class="ch-play" data-action="load-pl" data-idx="${i}"><div class="ch-avatar">TV</div><div class="ch-meta"><span class="ch-name">${esc(p.name)}</span><span class="ch-cat mono">${esc(p.url)}</span></div></button><button type="button" class="btn-sm danger" data-action="del-pl" data-idx="${i}">✕</button></div>`).join('') || '<div style="color:var(--muted);font-size:12.5px;text-align:center;padding:18px;">No lists</div>';
+      box.scrollTop = prevScroll;
       return;
     }
-    const base = activeTab==='favorites' ? favorites : (activeTab==='history' ? historyItems : channels);
+    const base = sanitizeChannels(activeTab==='favorites' ? favorites : (activeTab==='history' ? historyItems : channels));
     visibleItems = base.filter(c => !q || `${c.name} ${c.group||''}`.toLowerCase().includes(q));
     document.getElementById('ch-count').textContent = visibleItems.length;
     box.innerHTML = visibleItems.map((c, i) => {
-      const f = favorites.some(x => x.url === c.url);
-      const act = currentChannel && currentChannel.url === c.url;
-      return `
-        <div class="row-item ${act ? 'active' : ''}">
-          <button type="button" class="ch-play" data-action="play-ch" data-idx="${i}">▶ ${esc(c.name)}${c.group ? `<span class="ch-cat">${esc(c.group)}</span>` : ''}</button>
-          <button type="button" class="btn-sm" data-action="fav-ch" data-idx="${i}">${f ? '★' : '☆'}</button>
-        </div>`;
-    }).join('') || '<div style="color:var(--muted);font-size:12.5px">Aucune chaîne</div>';
+      const f = favorites.some(x => x.url === c.url); const act = currentChannel && currentChannel.url === c.url;
+      return `<div class="row-item ${act ? 'active' : ''}"><button type="button" class="ch-play" data-action="play-ch" data-idx="${i}"><div class="ch-avatar">${esc(initials(c.name))}</div><div class="ch-meta"><span class="ch-name">${esc(c.name)}</span>${c.group ? `<span class="ch-cat">${esc(c.group)}</span>` : ''}</div></button><button type="button" class="btn-sm" data-action="fav-ch" data-idx="${i}">${f ? '★' : '☆'}</button></div>`;
+    }).join('') || '<div style="color:var(--muted);font-size:12.5px;text-align:center;padding:18px;">Loading public list...</div>';
+    box.scrollTop = prevScroll;
   }
 
   document.getElementById('player-list').addEventListener('click', (e) => {
-    const btn = e.target.closest('button[data-action]');
-    if (!btn) return;
-    const idx = Number(btn.dataset.idx);
-    const act = btn.dataset.action;
+    if (!isLicensed) return; const btn = e.target.closest('button[data-action]'); if (!btn) return;
+    const idx = Number(btn.dataset.idx); const act = btn.dataset.action;
     if (act === 'load-pl' && playlists[idx]) loadPlaylistChannels(playlists[idx]);
     if (act === 'del-pl' && playlists[idx]) { playlists.splice(idx, 1); saveStorage(); renderList(); }
     if (act === 'play-ch' && visibleItems[idx]) playChannel(visibleItems[idx], idx);
     if (act === 'fav-ch' && visibleItems[idx]) toggleFavorite(visibleItems[idx]);
   });
 
-  function copyCurrentUrl() { if (!currentChannel?.url) return; navigator.clipboard?.writeText(currentChannel.url); toast('URL copiée'); }
-  function openExternalStream() { if (!currentChannel?.url || !isSafeUrl(currentChannel.url)) return; window.open(currentChannel.url, '_blank', 'noopener,noreferrer'); }
-  function togglePiP() { if (document.pictureInPictureElement) document.exitPictureInPicture().catch(()=>{}); else videoEl.requestPictureInPicture?.().catch(()=>toast('PiP indisponible')); }
+  (() => {
+    const glow = document.getElementById('cursor-glow');
+    if (!glow || !window.matchMedia('(pointer: fine)').matches) return;
+    let raf = null, tx = -999, ty = -999, cx = -999, cy = -999;
+    document.addEventListener('mousemove', (e) => {
+      tx = e.clientX; ty = e.clientY; glow.classList.add('active'); glow.classList.toggle('hovering', Boolean(e.target.closest('a, button, .price-card, .pay-float-card')));
+      if (!raf) raf = requestAnimationFrame(function step() { cx += (tx - cx) * 0.22; cy += (ty - cy) * 0.22; glow.style.left = cx + 'px'; glow.style.top = cy + 'px'; if (Math.abs(tx - cx) > 0.5 || Math.abs(ty - cy) > 0.5) raf = requestAnimationFrame(step); else raf = null; });
+    }, { passive: true });
+    document.addEventListener('mouseleave', () => glow.classList.remove('active'));
+  })();
+
+  function copyCurrentUrl() { if (isLicensed && currentChannel?.url) { navigator.clipboard?.writeText(currentChannel.url); toast(I18N[currentLang].copyToast); } }
+  function openExternalStream() { if (isLicensed && currentChannel?.url && isSafeUrl(currentChannel.url)) window.open(currentChannel.url, '_blank', 'noopener,noreferrer'); }
+  function togglePiP() { if (!isLicensed) return; if (document.pictureInPictureElement) document.exitPictureInPicture().catch(()=>{}); else videoEl.requestPictureInPicture?.().catch(()=>toast('PiP unavailable')); }
 
   window.addEventListener('DOMContentLoaded', () => {
-    try {
-      const s = localStorage.getItem(STORAGE.key);
-      if (s) { document.getElementById('check-device-key').value = s; verifyLicenseKey(true); }
-    } catch (_) {}
+    let savedLang = 'en';
+    try { savedLang = localStorage.getItem(LANG_STORAGE) || 'en'; } catch (_) {}
+    setLanguage(savedLang);
+    lockPlayer(true);
+    restoreLastM3U();
+    const params = new URLSearchParams(window.location.search);
+    const paidKey = params.get('license_key') || params.get('key');
+    if (paidKey) { verifyLicenseKey(false, paidKey); return; }
+    try { const savedKey = localStorage.getItem(STORAGE.key); if (savedKey) verifyLicenseKey(true, savedKey); } catch (_) {}
   });
 </script>
 </body>
 </html>
-```[cite: 10]
