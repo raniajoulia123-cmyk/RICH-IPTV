@@ -1,974 +1,550 @@
-<!DOCTYPE html>
+  <!DOCTYPE html>
 <html lang="fr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Arich IPTV — Le lecteur IPTV premium pour Android</title>
-  <meta name="description" content="Arich IPTV est un lecteur multimédia premium pour Android. Compatible Xtream Codes et playlists M3U. Apportez votre propre accès, profitez d'un player de qualité." />
-  <meta property="og:title" content="Arich IPTV — Le lecteur IPTV premium" />
-  <meta property="og:description" content="Player IPTV premium pour Android. Compatible Xtream Codes et M3U. Design premium, zapping ultra-rapide." />
-  <meta name="description" content="ARICH IPTV est un lecteur IPTV moderne, rapide et compatible Android TV et mobile. Interface fluide, lecture rapide et configuration simple.">
-  <meta name="keywords" content="iptv lecteur, iptv player, arich iptv, lecteur iptv android tv">
-  <meta name="google-site-verification" content="jirKy2q6VohRM8uXDo8NUFqDf-JzYBiEuX9nPXn4SoQ" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>RICH IPTV — Lecteur IPTV Premium (Web & Android)</title>
+  <meta name="description" content="RICH IPTV est un lecteur multimédia premium pour Android et Web. Compatible Xtream Codes et playlists M3U." />
+  <link rel="manifest" href="manifest.json" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
-   <link rel="icon" type="image/x-icon" href="favicon.png">
-  <script defer src="https://cloud.umami.is/script.js" data-website-id="VOTRE-UMAMI-ID" data-domains="arich-iptv.com"></script>
-
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/png" href="favicon.png">
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.13/dist/hls.min.js"></script>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
     :root {
-      --bg:        #000000;
-      --surface:   #111111;
-      --surface2:  #1a1a1a;
-      --surface3:  #242424;
-      --red:       #FF2D55;
-      --violet:    #7B2FFF;
-      --grad:      linear-gradient(135deg, #7B2FFF, #FF2D55);
-      --red-glow:  rgba(255,45,85,0.18);
-      --red-dim:   rgba(255,45,85,0.08);
-      --vio-dim:   rgba(123,47,255,0.10);
-      --blue:      #0A84FF;
-      --gold:      #FFD60A;
-      --green:     #30D158;
-      --text:      #ffffff;
-      --muted:     #8E8E93;
-      --faint:     #3a3a3c;
-      --border:    rgba(255,255,255,0.07);
-      --r:         18px;
+      --bg:#05070c; --surface:#0e1118; --surface2:#161b26; --surface3:#1e2534;
+      --red:#FF2D55; --violet:#7B2FFF; --grad:linear-gradient(135deg,#7B2FFF,#FF2D55);
+      --gold:#FFD60A; --green:#30D158; --blue:#0A84FF;
+      --text:#f5f7fc; --muted:#8E96A8; --border:rgba(255,255,255,0.09); --r:18px;
     }
-
     html { scroll-behavior: smooth; }
-    body {
-      font-family: 'DM Sans', sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      overflow-x: hidden;
-      cursor: none;
-    }
+    body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); overflow-x: hidden; }
+    .mono { font-family: 'JetBrains Mono', monospace; }
 
-    /* ── CURSOR ─────────────────────────────────────── */
-    #cursor {
-      position: fixed; z-index: 9999; pointer-events: none;
-      width: 10px; height: 10px;
-      background: var(--red);
-      border-radius: 50%;
-      transform: translate(-50%,-50%);
-      transition: transform .12s ease, width .2s, height .2s, background .2s;
-    }
-    #cursor-ring {
-      position: fixed; z-index: 9998; pointer-events: none;
-      width: 36px; height: 36px;
-      border: 1.5px solid rgba(255,45,85,0.5);
-      border-radius: 50%;
-      transform: translate(-50%,-50%);
-      transition: transform .3s ease, width .3s, height .3s, opacity .3s;
-    }
-    body.hovering #cursor { width: 16px; height: 16px; background: white; }
-    body.hovering #cursor-ring { width: 52px; height: 52px; border-color: rgba(123,47,255,0.4); }
-
-    /* ── NAV ─────────────────────────────────────────── */
+    /* NAV */
     nav {
       position: fixed; top: 0; left: 0; right: 0; z-index: 100;
       display: flex; align-items: center; justify-content: space-between;
-      padding: 0 48px; height: 68px;
-      background: rgba(0,0,0,0.75);
-      backdrop-filter: blur(24px) saturate(1.6);
+      padding: 0 32px; height: 66px;
+      background: rgba(5,7,12,0.88); backdrop-filter: blur(18px);
       border-bottom: 1px solid var(--border);
     }
-    .nav-logo {
-      font-family: 'Syne', sans-serif; font-weight: 800; font-size: 20px;
-      letter-spacing: -0.5px;
-      display: flex; align-items: center; gap: 10px;
-      text-decoration: none; color: white;
-    }
-    .nav-logo-icon {
-      width: 34px; height: 34px;
-      background: var(--grad);
-      border-radius: 10px;
-      display: flex; align-items: center; justify-content: center;
-      font-size: 15px;
-      box-shadow: 0 0 20px rgba(123,47,255,0.4);
-    }
-    .nav-links { display: flex; align-items: center; gap: 28px; }
-    .nav-links a { font-size: 14px; font-weight: 500; color: var(--muted); text-decoration: none; transition: color .2s; }
-    .nav-links a:hover { color: white; }
-    .nav-cta {
-      background: var(--grad) !important;
-      color: white !important;
-      padding: 9px 20px; border-radius: 100px;
-      font-weight: 600 !important; font-size: 13px !important;
-      transition: box-shadow .2s, transform .2s !important;
-    }
-    .nav-cta:hover { box-shadow: 0 0 28px rgba(123,47,255,0.45); transform: scale(1.04); }
+    .nav-logo { font-family:'Syne',sans-serif; font-weight:800; font-size:19px; display:flex; align-items:center; gap:10px; text-decoration:none; color:#fff; }
+    .nav-logo-icon { width:32px; height:32px; border-radius:10px; background:var(--grad); display:flex; align-items:center; justify-content:center; font-size:14px; }
+    .nav-links { display:flex; align-items:center; gap:24px; }
+    .nav-links a { font-size:14px; color:var(--muted); text-decoration:none; transition:color .2s; }
+    .nav-links a:hover { color:#fff; }
+    .nav-right { display:flex; align-items:center; gap:10px; }
+    .nav-pill { padding:6px 12px; border-radius:999px; font-size:12px; font-weight:600; background:rgba(255,255,255,0.06); border:1px solid var(--border); color:var(--muted); }
+    .nav-pill.active { background:rgba(48,209,88,0.16); border-color:rgba(48,209,88,0.4); color:var(--green); }
+    .nav-cta { background:var(--grad); color:#fff; padding:9px 18px; border-radius:999px; font-size:13px; font-weight:600; text-decoration:none; }
 
-    .nav-login {
-      display: flex; align-items: center; gap: 8px;
-      padding: 8px 16px; border-radius: 100px;
-      background: rgba(255,255,255,0.06);
-      border: 1px solid rgba(255,255,255,0.12);
-      color: rgba(255,255,255,0.8);
-      font-size: 13px; font-weight: 500;
-      text-decoration: none;
-      transition: background .2s, border-color .2s, color .2s, transform .2s;
-      white-space: nowrap;
-    }
-    .nav-login:hover {
-      background: rgba(255,255,255,0.10);
-      border-color: rgba(255,255,255,0.22);
-      color: white; transform: translateY(-1px);
-    }
-    .nav-login svg { opacity: 0.7; flex-shrink: 0; }
-    .nav-login:hover svg { opacity: 1; }
-    .nav-right { display: flex; align-items: center; gap: 10px; }
+    /* HERO */
+    section { padding: 84px 28px; max-width: 1240px; margin: 0 auto; }
+    #hero { min-height: 54vh; display:flex; align-items:center; padding-top: 102px; }
+    .hero-grid { display:grid; grid-template-columns:1.2fr 0.8fr; gap:40px; align-items:center; width:100%; }
+    h1 { font-family:'Syne',sans-serif; font-weight:800; font-size:clamp(34px,4.8vw,56px); line-height:1.05; letter-spacing:-1.5px; }
+    .accent { background:var(--grad); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+    .hero-sub { margin-top:14px; font-size:15.5px; color:var(--muted); line-height:1.7; max-width:540px; }
+    .hero-actions { display:flex; gap:12px; flex-wrap:wrap; margin-top:24px; }
+    .btn-primary { background:var(--grad); color:#fff; border:none; cursor:pointer; padding:12px 22px; border-radius:999px; font-size:14px; font-weight:600; text-decoration:none; display:inline-flex; align-items:center; gap:8px; }
+    .btn-secondary { background:var(--surface2); color:#fff; border:1px solid var(--border); cursor:pointer; padding:12px 20px; border-radius:999px; font-size:14px; font-weight:500; text-decoration:none; display:inline-flex; align-items:center; gap:8px; }
+    .btn-sm { padding:8px 12px; font-size:12px; border-radius:10px; border:1px solid var(--border); background:var(--surface3); color:#fff; cursor:pointer; font-weight:600; transition:border-color .15s, background .15s; }
+    .btn-sm:hover { border-color:rgba(255,255,255,0.28); background:#273045; }
+    .btn-sm.grad { background:var(--grad); border:none; }
+    .btn-sm.active { border-color:var(--violet); background:rgba(123,47,255,0.18); }
+    .btn-sm.danger { background:rgba(255,45,85,0.16); border-color:rgba(255,45,85,0.4); color:#ff90a6; }
 
-    /* ── SECTIONS ──────────────────────────────────── */
-    section { padding: 120px 48px; max-width: 1200px; margin: 0 auto; }
+    .phone-card { background:var(--surface); border:1px solid var(--border); border-radius:22px; padding:20px; }
+    .ch-preview { display:flex; align-items:center; justify-content:space-between; padding:12px; border-radius:12px; background:var(--surface2); margin-bottom:10px; }
+    .live-dot { font-size:10px; font-weight:700; color:var(--red); background:rgba(255,45,85,0.14); padding:3px 8px; border-radius:999px; }
 
-    /* ── HERO ─────────────────────────────────────── */
-    #hero {
-      min-height: 100vh;
-      display: flex; flex-direction: column; justify-content: center;
-      padding-top: 140px; position: relative; max-width: 100%;
-    }
-    .hero-bg { position: absolute; inset: 0; overflow: hidden; z-index: 0; pointer-events: none; }
-    .hero-glow {
-      position: absolute; width: 700px; height: 700px;
-      background: radial-gradient(circle, rgba(123,47,255,0.10) 0%, transparent 70%);
-      top: -100px; left: -150px;
-      animation: floatGlow 8s ease-in-out infinite alternate;
-    }
-    .hero-glow-2 {
-      width: 500px; height: 500px;
-      background: radial-gradient(circle, rgba(255,45,85,0.08) 0%, transparent 70%);
-      bottom: 0; right: -100px; position: absolute;
-      animation: floatGlow 10s ease-in-out infinite alternate-reverse;
-    }
-    .hero-grid {
-      position: absolute; inset: 0;
-      background-image:
-        linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
-      background-size: 60px 60px;
-      mask-image: radial-gradient(ellipse 80% 60% at 50% 50%, black 30%, transparent 100%);
-    }
-    @keyframes floatGlow { from { transform: translateY(0) scale(1); } to { transform: translateY(30px) scale(1.1); } }
+    /* ACTIVATION BOX */
+    .license-box { background:var(--surface); border:1px solid rgba(123,47,255,0.35); border-radius:24px; padding:26px; }
+    .section-label { font-size:11px; font-weight:700; letter-spacing:1.8px; color:var(--violet); text-transform:uppercase; margin-bottom:8px; }
+    .license-row { display:flex; gap:12px; flex-wrap:wrap; margin-top:14px; }
+    .input { width:100%; padding:11px 14px; border-radius:11px; border:1px solid var(--border); background:var(--surface2); color:#fff; font-size:13.5px; outline:none; }
+    .input:focus { border-color:var(--violet); }
+    .license-result { margin-top:14px; padding:12px 16px; border-radius:12px; font-size:13.5px; display:none; }
+    .license-result.ok { display:block; background:rgba(48,209,88,0.14); border:1px solid rgba(48,209,88,0.38); color:#8ff5aa; }
+    .license-result.bad { display:block; background:rgba(255,45,85,0.14); border:1px solid rgba(255,45,85,0.38); color:#ff9cb0; }
 
-    .hero-inner {
-      position: relative; z-index: 1;
-      max-width: 1200px; margin: 0 auto; padding: 0 48px;
-      display: grid; grid-template-columns: 1fr 1fr;
-      align-items: center; gap: 80px;
-    }
-    .hero-tag {
-      display: inline-flex; align-items: center; gap: 8px;
-      background: var(--vio-dim); border: 1px solid rgba(123,47,255,0.2);
-      border-radius: 100px; padding: 6px 14px;
-      font-size: 12px; font-weight: 500; color: var(--violet);
-      letter-spacing: 0.5px; margin-bottom: 28px;
-      animation: fadeUp .6s ease both;
-    }
-    .hero-tag-dot {
-      width: 6px; height: 6px; background: var(--violet); border-radius: 50%;
-      animation: pulse-dot 1.8s ease-in-out infinite;
-    }
-    @keyframes pulse-dot { 0%,100% { opacity:1; transform:scale(1); } 50% { opacity:.5; transform:scale(0.7); } }
+    /* PLAYER APP */
+    #player-app { display:none; margin-top:22px; background:#090c13; border:1px solid rgba(48,209,88,0.35); border-radius:22px; padding:18px; }
+    #player-app.unlocked { display:block; }
+    .player-top { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:14px; }
+    .player-layout { display:grid; grid-template-columns:1.5fr 0.9fr; gap:16px; align-items:start; }
 
-    h1 {
-      font-family: 'Syne', sans-serif; font-weight: 800;
-      font-size: clamp(40px, 5vw, 68px);
-      line-height: 1.05; letter-spacing: -2px;
-      animation: fadeUp .7s .1s ease both;
+    .video-wrap { position:relative; border-radius:16px; overflow:hidden; background:#000; border:1px solid var(--border); }
+    video { width:100%; aspect-ratio:16/9; display:block; background:#000; }
+    .status-badge {
+      position:absolute; top:12px; left:12px; padding:4px 10px; border-radius:999px;
+      font-size:11px; font-weight:700; background:rgba(0,0,0,0.75);
+      border:1px solid rgba(255,255,255,0.16); color:#fff;
     }
-    h1 .accent { background: var(--grad); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
-    h1 .stroke { -webkit-text-stroke: 1.5px rgba(255,255,255,0.35); color: transparent; }
+    .status-badge.live { background:rgba(48,209,88,0.22); border-color:rgba(48,209,88,0.5); color:#8ff5aa; }
+    .status-badge.err { background:rgba(255,45,85,0.25); border-color:rgba(255,45,85,0.55); color:#ff9bb0; }
 
-    .hero-sub {
-      margin-top: 20px; font-size: 16px; color: var(--muted); line-height: 1.7;
-      max-width: 440px; animation: fadeUp .7s .2s ease both;
+    .player-controls {
+      display:flex; align-items:center; justify-content:space-between; gap:8px;
+      margin-top:10px; padding:10px 12px; background:var(--surface2);
+      border:1px solid var(--border); border-radius:12px;
     }
-    .hero-actions {
-      display: flex; align-items: center; gap: 14px;
-      margin-top: 40px; animation: fadeUp .7s .3s ease both;
-      flex-wrap: wrap;
-    }
-    .btn-primary {
-      background: var(--grad); color: white; border: none; cursor: pointer;
-      padding: 14px 28px; border-radius: 100px;
-      font-family: 'DM Sans', sans-serif; font-size: 15px; font-weight: 600;
-      display: flex; align-items: center; gap: 8px; text-decoration: none;
-      transition: box-shadow .2s, transform .2s;
-    }
-    .btn-primary:hover { box-shadow: 0 0 40px rgba(123,47,255,0.45); transform: translateY(-2px); }
-    .btn-secondary {
-      background: transparent; color: var(--muted); border: 1px solid var(--faint);
-      cursor: pointer; padding: 14px 28px; border-radius: 100px;
-      font-family: 'DM Sans', sans-serif; font-size: 15px; font-weight: 500;
-      text-decoration: none; transition: border-color .2s, color .2s, transform .2s;
-    }
-    .btn-secondary:hover { border-color: rgba(255,255,255,0.25); color: white; transform: translateY(-2px); }
+    .main-btns { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-top:10px; }
 
-    .hero-login-strip {
-      display: inline-flex; align-items: center; gap: 12px;
-      margin-top: 28px; padding: 12px 18px;
-      background: rgba(123,47,255,0.07);
-      border: 1px solid rgba(123,47,255,0.18);
-      border-radius: 14px; font-size: 14px; color: var(--muted);
-      animation: fadeUp .7s .45s ease both; width: fit-content;
+    .more-drawer {
+      display:none; margin-top:10px; padding:12px; border-radius:14px;
+      background:var(--surface2); border:1px solid var(--border);
+      flex-direction:column; gap:10px;
     }
-    .hero-login-strip a {
-      color: white; font-weight: 600; text-decoration: none;
-      background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.14);
-      padding: 6px 14px; border-radius: 100px; font-size: 13px;
-      transition: background .2s, border-color .2s, transform .2s;
-      display: flex; align-items: center; gap: 6px;
-    }
-    .hero-login-strip a:hover { background: rgba(255,255,255,0.13); border-color: rgba(255,255,255,0.25); transform: translateY(-1px); }
+    .more-drawer.open { display:flex; }
+    .drawer-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:7px; }
 
-    .hero-stats { display: flex; gap: 32px; margin-top: 40px; animation: fadeUp .7s .4s ease both; }
-    .hero-stat span:first-child { font-family: 'Syne', sans-serif; font-size: 28px; font-weight: 800; color: white; }
-    .hero-stat span:last-child { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .panel { background:var(--surface2); border:1px solid var(--border); border-radius:16px; padding:14px; }
+    .panel-title { font-family:'Syne',sans-serif; font-size:14px; font-weight:700; margin-bottom:10px; display:flex; align-items:center; justify-content:space-between; }
+    .tabs { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin-bottom:10px; }
+    .tab { padding:7px 6px; border-radius:999px; font-size:12px; font-weight:600; background:var(--surface3); color:var(--muted); border:none; cursor:pointer; }
+    .tab.active { background:var(--grad); color:#fff; }
 
-    /* Mock Phone */
-    .hero-phone { position: relative; animation: fadeUp .8s .2s ease both; display: flex; justify-content: center; }
-    .phone-wrap { position: relative; width: 260px; }
-    .phone-frame {
-      width: 260px; height: 520px; background: var(--surface2);
-      border-radius: 40px; border: 1.5px solid rgba(255,255,255,0.12);
-      overflow: hidden; position: relative;
-      box-shadow: 0 40px 100px rgba(0,0,0,0.7), 0 0 0 1px rgba(255,255,255,0.04), inset 0 1px 0 rgba(255,255,255,0.1);
-    }
-    .phone-notch { width: 100px; height: 28px; background: var(--bg); border-radius: 0 0 20px 20px; margin: 0 auto; position: relative; z-index: 2; }
-    .phone-screen { padding: 12px 14px; }
-    .phone-channel {
-      display: flex; align-items: center; gap: 10px; padding: 10px 12px;
-      background: var(--surface3); border-radius: 12px; margin-bottom: 8px;
-      border: 1px solid var(--border); animation: channelIn 1s ease both;
-    }
-    .phone-channel:nth-child(2) { animation-delay: .15s; }
-    .phone-channel:nth-child(3) { animation-delay: .3s; }
-    .phone-channel:nth-child(4) { animation-delay: .45s; }
-    @keyframes channelIn { from { opacity:0; transform: translateX(-10px); } to { opacity:1; transform: translateX(0); } }
-    .ch-thumb { width: 38px; height: 38px; border-radius: 10px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 700; }
-    .ch-info { flex: 1; min-width: 0; }
-    .ch-name { font-size: 11px; font-weight: 600; color: white; }
-    .ch-cat  { font-size: 9px; color: var(--muted); margin-top: 2px; }
-    .ch-live { font-size: 8px; font-weight: 700; color: var(--red); background: var(--red-dim); padding: 2px 7px; border-radius: 100px; letter-spacing: .5px; }
-    .phone-bar { height: 3px; background: var(--surface3); border-radius: 100px; margin: 10px 0 8px; overflow: hidden; }
-    .phone-bar-fill { height: 100%; background: var(--grad); border-radius: 100px; width: 65%; animation: loadBar 2.5s 1s ease both; }
-    @keyframes loadBar { from { width: 0; } to { width: 65%; } }
-    .phone-glow { position: absolute; left: 50%; bottom: -60px; width: 200px; height: 200px; background: radial-gradient(circle, rgba(123,47,255,0.2) 0%, transparent 70%); transform: translateX(-50%); pointer-events: none; }
-    .phone-float { animation: phoneFloat 5s ease-in-out infinite; }
-    @keyframes phoneFloat { 0%,100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-14px) rotate(0deg); } }
-    .phone-badge {
-      position: absolute; right: -28px; top: 80px;
-      background: var(--surface2); border: 1px solid var(--border);
-      border-radius: 14px; padding: 10px 14px; box-shadow: 0 8px 32px rgba(0,0,0,0.5);
-      animation: fadeUp .8s .7s ease both;
-    }
-    .phone-badge-num { font-family: 'Syne', sans-serif; font-size: 22px; font-weight: 800; background: var(--grad); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
-    .phone-badge-label { font-size: 10px; color: var(--muted); }
-    .phone-badge-2 {
-      position: absolute; left: -36px; bottom: 120px;
-      background: var(--surface2); border: 1px solid var(--border);
-      border-radius: 14px; padding: 10px 14px; box-shadow: 0 8px 32px rgba(0,0,0,0.5);
-      animation: fadeUp .8s .9s ease both;
-    }
-    .rating { display: flex; align-items: center; gap: 5px; }
-    .stars { color: var(--gold); font-size: 12px; }
+    .list { max-height:360px; overflow-y:auto; display:flex; flex-direction:column; gap:6px; margin-top:8px; }
+    .row-item { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:9px 10px; border-radius:10px; background:var(--surface); border:1px solid var(--border); }
+    .row-item.active { border-color:var(--violet); background:rgba(123,47,255,0.16); }
+    .ch-play { background:none; border:none; color:#fff; text-align:left; flex:1; cursor:pointer; font-size:13px; font-weight:500; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .ch-cat { display:block; font-size:10.5px; color:var(--muted); }
 
-    /* ── KEYFRAMES ─────────────────────────────────── */
-    @keyframes fadeUp   { from { opacity:0; transform:translateY(20px); } to { opacity:1; transform:translateY(0); } }
-    @keyframes aniUp    { from { opacity:0; transform:translateY(32px); } to { opacity:1; transform:translateY(0); } }
-    @keyframes aniLeft  { from { opacity:0; transform:translateX(-28px); } to { opacity:1; transform:translateX(0); } }
-    @keyframes aniRight { from { opacity:0; transform:translateX(28px);  } to { opacity:1; transform:translateX(0); } }
-    @keyframes aniScale { from { opacity:0; transform:scale(0.93); }      to { opacity:1; transform:scale(1); } }
-
-    /* ── SCROLL ANIMATION SYSTEM ───────────────────── */
-    /* État initial : invisible */
-    [data-ani] {
-      opacity: 0;
+    body.force-landscape .video-wrap.rotated {
+      position:fixed; inset:0; z-index:9990; border-radius:0; border:none;
+      display:flex; align-items:center; justify-content:center; background:#000;
     }
-    /* Quand l'élément est entré dans le viewport : on lance l'anim */
-    [data-ani].ani-go {
-      animation-fill-mode: both;
-      animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
-      animation-duration: 0.7s;
+    body.force-landscape .video-wrap.rotated video {
+      width:100vh; height:100vw; max-width:none; aspect-ratio:auto;
+      transform:rotate(90deg); transform-origin:center center;
     }
-    [data-ani="up"].ani-go    { animation-name: aniUp; }
-    [data-ani="left"].ani-go  { animation-name: aniLeft; }
-    [data-ani="right"].ani-go { animation-name: aniRight; }
-    [data-ani="scale"].ani-go { animation-name: aniScale; }
+    .exit-rot { display:none; position:fixed; top:14px; right:14px; z-index:9995; }
+    body.force-landscape .exit-rot { display:inline-flex; }
 
-    /* Délais via data-delay (en ms, géré en JS inline style) */
+    #toast { position:fixed; bottom:24px; left:50%; transform:translateX(-50%); background:var(--surface3); border:1px solid var(--border); border-radius:12px; padding:11px 20px; font-size:13px; opacity:0; pointer-events:none; transition:opacity .25s; z-index:9999; }
+    #toast.show { opacity:1; }
 
-    /* plan-card featured garde son scale de base APRÈS l'anim */
-    .plan-card.featured[data-ani].ani-go {
-      animation-name: aniScale;
+    footer { border-top:1px solid var(--border); padding:28px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:14px; color:var(--muted); font-size:13px; }
+    footer a { color:var(--muted); text-decoration:none; margin-right:16px; }
+    footer a:hover { color:#fff; }
+
+    @media (max-width:960px) and (orientation: portrait) {
+      nav { padding:0 16px; height:58px; }
+      .nav-links, .nav-cta { display:none; }
+      section { padding:68px 14px; }
+      #hero { padding-top:82px; min-height:auto; }
+      .hero-grid, .player-layout { grid-template-columns:1fr; }
+      .license-box { padding:18px; }
+      #player-app { padding:12px; }
+      .list { max-height:240px; }
     }
 
-    /* ── SECTION LABELS ────────────────────────────── */
-    .section-label { font-size: 11px; font-weight: 600; letter-spacing: 2px; color: var(--violet); text-transform: uppercase; margin-bottom: 14px; }
-    h2 { font-family: 'Syne', sans-serif; font-size: clamp(30px, 4vw, 48px); font-weight: 800; letter-spacing: -1.5px; line-height: 1.1; }
-    .section-sub { font-size: 15px; color: var(--muted); line-height: 1.7; max-width: 500px; margin-top: 14px; }
-
-    /* ── DISCLAIMER BANNER ─────────────────────────── */
-    .disclaimer-banner {
-      background: rgba(255,214,10,0.06); border: 1px solid rgba(255,214,10,0.2);
-      border-radius: 14px; padding: 16px 22px;
-      display: flex; align-items: flex-start; gap: 12px;
-      font-size: 13px; color: var(--muted); line-height: 1.6; margin-bottom: 20px;
-    }
-    .disclaimer-banner .disc-icon { font-size: 18px; flex-shrink: 0; margin-top: 1px; }
-    .disclaimer-banner strong { color: rgba(255,214,10,0.9); display: block; margin-bottom: 3px; font-size: 13px; }
-
-    /* ── FEATURES ──────────────────────────────────── */
-    .features-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 60px; }
-    .feat-card {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: var(--r); padding: 28px;
-      transition: border-color .25s, transform .25s, box-shadow .25s;
-      position: relative; overflow: hidden;
-    }
-    .feat-card::before {
-      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px;
-      background: linear-gradient(90deg, transparent, rgba(123,47,255,0.5), rgba(255,45,85,0.4), transparent);
-      opacity: 0; transition: opacity .3s;
-    }
-    .feat-card:hover { border-color: rgba(123,47,255,0.25); transform: translateY(-4px); box-shadow: 0 20px 60px rgba(0,0,0,0.4); }
-    .feat-card:hover::before { opacity: 1; }
-    .feat-icon { width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 20px; margin-bottom: 18px; }
-    .feat-card h3 { font-family: 'Syne', sans-serif; font-size: 17px; font-weight: 700; margin-bottom: 8px; }
-    .feat-card p { font-size: 13px; color: var(--muted); line-height: 1.65; }
-
-    /* ── PRICING ───────────────────────────────────── */
-    #pricing { text-align: center; }
-    .pricing-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 60px; text-align: left; align-items: center; max-width: 760px; margin-left: auto; margin-right: auto; }
-    .plan-card {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: 24px; padding: 36px 32px;
-      position: relative; overflow: hidden;
-      transition: transform .25s, box-shadow .25s;
-    }
-    .plan-card:hover { transform: translateY(-6px); box-shadow: 0 30px 80px rgba(0,0,0,0.5); }
-    .plan-card.featured {
-      background: linear-gradient(160deg, #100820 0%, #0d0010 100%);
-      border-color: rgba(123,47,255,0.4);
-      transform: scale(1.03);
-      box-shadow: 0 0 0 1px rgba(123,47,255,0.15), 0 40px 80px rgba(123,47,255,0.12);
-    }
-    .plan-card.featured:hover { transform: scale(1.03) translateY(-6px); }
-    .plan-badge {
-      display: inline-flex; align-items: center; gap: 6px;
-      background: var(--grad); color: white;
-      font-size: 10px; font-weight: 700; letter-spacing: .5px;
-      padding: 4px 12px; border-radius: 100px; margin-bottom: 20px;
-    }
-    .plan-name { font-family: 'Syne', sans-serif; font-size: 22px; font-weight: 800; margin-bottom: 6px; }
-    .plan-desc { font-size: 13px; color: var(--muted); margin-bottom: 24px; }
-    .plan-price { display: flex; align-items: baseline; gap: 4px; margin-bottom: 28px; }
-    .plan-price .amount { font-family: 'Syne', sans-serif; font-size: 48px; font-weight: 800; color: white; }
-    .plan-price .currency { font-size: 22px; color: var(--muted); margin-right: 2px; }
-    .plan-price .period { font-size: 14px; color: var(--muted); }
-    .plan-features { list-style: none; display: flex; flex-direction: column; gap: 12px; margin-bottom: 32px; }
-    .plan-features li { font-size: 13px; display: flex; align-items: center; gap: 10px; }
-    .plan-features li .check { color: var(--green); font-size: 15px; }
-    .plan-features li .cross { color: var(--faint); font-size: 15px; }
-    .plan-features li.muted { color: var(--muted); }
-    .plan-btn {
-      width: 100%; padding: 14px; border-radius: 100px; border: none; cursor: pointer;
-      font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 600; transition: all .2s;
-    }
-    .plan-btn.solid { background: var(--grad); color: white; }
-    .plan-btn.solid:hover { box-shadow: 0 0 30px rgba(123,47,255,0.4); transform: translateY(-1px); }
-    .plan-btn.outline { background: transparent; color: var(--muted); border: 1px solid var(--faint); }
-    .plan-btn.outline:hover { border-color: rgba(255,255,255,0.25); color: white; }
-
-    .pricing-disclaimer {
-      max-width: 760px; margin: 28px auto 0;
-      background: rgba(123,47,255,0.05); border: 1px solid rgba(123,47,255,0.15);
-      border-radius: 12px; padding: 16px 20px;
-      font-size: 12px; color: var(--muted); line-height: 1.7; text-align: left;
-    }
-
-    /* ── DOWNLOAD ──────────────────────────────────── */
-    .dl-wrapper { background: var(--surface); border: 1px solid var(--border); border-radius: 32px; padding: 72px 48px; position: relative; overflow: hidden; }
-    .dl-glow { position: absolute; width: 600px; height: 600px; background: radial-gradient(circle, rgba(123,47,255,0.08) 0%, transparent 70%); top: 50%; left: 50%; transform: translate(-50%,-50%); pointer-events: none; }
-    .dl-buttons { display: flex; align-items: center; justify-content: center; gap: 16px; margin-top: 40px; flex-wrap: wrap; }
-    .dl-btn { display: flex; align-items: center; gap: 12px; padding: 14px 28px; border-radius: 14px; text-decoration: none; font-size: 14px; font-weight: 500; transition: all .2s; }
-    .dl-btn.dark { background: white; color: black; }
-    .dl-btn.dark:hover { transform: translateY(-2px); box-shadow: 0 12px 40px rgba(255,255,255,0.15); }
-    .dl-btn.dark-outline { background: var(--surface2); color: white; border: 1px solid var(--border); }
-    .dl-btn.dark-outline:hover { border-color: rgba(255,255,255,0.25); transform: translateY(-2px); }
-    .dl-icon { font-size: 22px; }
-    .dl-text strong { display: block; font-size: 16px; font-weight: 700; }
-    .dl-text span { font-size: 11px; opacity: .6; }
-    .dl-note { font-size: 12px; color: var(--muted); margin-top: 20px; }
-
-    /* ── FAQ ───────────────────────────────────────── */
-    .faq-list { margin-top: 56px; display: flex; flex-direction: column; gap: 12px; }
-    .faq-item { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; transition: border-color .2s; }
-    .faq-item.open { border-color: rgba(123,47,255,0.3); }
-    .faq-q { display: flex; align-items: center; justify-content: space-between; padding: 20px 24px; cursor: pointer; font-size: 15px; font-weight: 500; user-select: none; }
-    .faq-q:hover { color: white; }
-    .faq-arrow { width: 28px; height: 28px; border-radius: 50%; background: var(--surface2); display: flex; align-items: center; justify-content: center; font-size: 14px; flex-shrink: 0; margin-left: 16px; transition: transform .3s, background .2s; }
-    .faq-item.open .faq-arrow { transform: rotate(45deg); background: var(--vio-dim); color: var(--violet); }
-    .faq-a { font-size: 14px; color: var(--muted); line-height: 1.75; max-height: 0; overflow: hidden; padding: 0 24px; transition: max-height .35s ease, padding .35s ease; }
-    .faq-item.open .faq-a { max-height: 300px; padding: 0 24px 20px; }
-
-    /* ── CONTACT ───────────────────────────────────── */
-    .contact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; margin-top: 56px; align-items: start; }
-    .contact-info { display: flex; flex-direction: column; gap: 20px; }
-    .contact-chip { display: flex; align-items: center; gap: 14px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px; text-decoration: none; color: white; transition: border-color .2s, transform .2s; }
-    .contact-chip:hover { border-color: rgba(123,47,255,0.3); transform: translateX(4px); }
-    .contact-chip-icon { width: 42px; height: 42px; border-radius: 11px; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
-    .contact-chip-text strong { display: block; font-size: 14px; margin-bottom: 2px; }
-    .contact-chip-text span { font-size: 12px; color: var(--muted); }
-    .contact-form { display: flex; flex-direction: column; gap: 14px; }
-    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    .form-input { width: 100%; padding: 14px 16px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; color: white; font-family: 'DM Sans', sans-serif; font-size: 14px; outline: none; transition: border-color .2s; resize: none; }
-    .form-input::placeholder { color: var(--muted); }
-    .form-input:focus { border-color: rgba(123,47,255,0.5); }
-    .form-submit { padding: 14px; background: var(--grad); color: white; border: none; border-radius: 12px; font-family: 'DM Sans', sans-serif; font-size: 15px; font-weight: 600; cursor: pointer; transition: box-shadow .2s, transform .2s; }
-    .form-submit:hover { box-shadow: 0 0 30px rgba(123,47,255,0.4); transform: translateY(-1px); }
-
-    /* ── FOOTER ────────────────────────────────────── */
-    footer { border-top: 1px solid var(--border); padding: 48px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 24px; }
-    .footer-logo { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 18px; display: flex; align-items: center; gap: 10px; }
-    .footer-links { display: flex; gap: 28px; flex-wrap: wrap; align-items: center; }
-    .footer-links a { font-size: 13px; color: var(--muted); text-decoration: none; transition: color .2s; }
-    .footer-links a:hover { color: white; }
-    .footer-login-link {
-      display: inline-flex; align-items: center; gap: 6px;
-      font-size: 13px; font-weight: 600;
-      background: var(--grad); -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-      background-clip: text; text-decoration: none; padding: 0; transition: opacity .2s;
-    }
-    .footer-login-link:hover { opacity: 0.8; }
-    .footer-copy { font-size: 12px; color: var(--muted); }
-
-    /* ── TOAST ─────────────────────────────────────── */
-    #toast { position: fixed; bottom: 32px; left: 50%; transform: translateX(-50%) translateY(20px); background: var(--surface2); border: 1px solid var(--border); border-radius: 12px; padding: 12px 24px; font-size: 14px; opacity: 0; transition: opacity .3s, transform .3s; z-index: 9999; pointer-events: none; white-space: nowrap; }
-    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-
-    /* ── RESPONSIVE ────────────────────────────────── */
-    @media (max-width: 900px) {
-      nav { padding: 0 20px; }
-      .nav-links { display: none; }
-      .nav-right { gap: 8px; }
-      section { padding: 80px 24px; }
-      .hero-inner { grid-template-columns: 1fr; padding: 0 24px; }
-      .hero-phone { display: none; }
-      .features-grid { grid-template-columns: 1fr 1fr; }
-      .pricing-grid { grid-template-columns: 1fr; }
-      .plan-card.featured { transform: none; }
-      .plan-card.featured:hover { transform: translateY(-6px); }
-      .contact-grid { grid-template-columns: 1fr; }
-      footer { flex-direction: column; align-items: flex-start; gap: 20px; padding: 32px 24px; }
-      body { cursor: auto; }
-      #cursor, #cursor-ring { display: none; }
-    }
-    @media (max-width: 600px) {
-      .features-grid { grid-template-columns: 1fr; }
-      .form-row { grid-template-columns: 1fr; }
-      .hero-stats { gap: 20px; }
-      .pricing-grid { grid-template-columns: 1fr; }
-      .nav-login span { display: none; }
-      .nav-login { padding: 8px 11px; }
-      footer { padding: 28px 16px; }
-      .footer-links { gap: 16px; }
+    @media (max-width:960px) and (orientation: landscape) {
+      nav { height:46px; padding:0 14px; }
+      .nav-links, .nav-cta, #hero, footer { display:none; }
+      section { padding:52px 12px 16px; max-width:100%; }
+      .license-box { padding:12px; border-radius:16px; }
+      #player-app { margin-top:10px; padding:10px; }
+      .player-layout { grid-template-columns:1.38fr 0.85fr; gap:10px; }
+      video { max-height:66vh; }
+      .list { max-height:54vh; }
     }
   </style>
 </head>
 <body>
+<div id="toast"></div>
+<button type="button" class="btn-sm grad exit-rot" onclick="exitHorizontal()">✕ Quitter</button>
 
-<div id="cursor"></div>
-<div id="cursor-ring"></div>
-<div id="toast">✓ Message envoyé !</div>
-
-<!-- ── NAV ──────────────────────────────────────── -->
 <nav>
-  <a href="#" class="nav-logo">
-    <img href="logo.png" width="30px" height="auto">
-    ARICH IPTV
-  </a>
+  <a href="#" class="nav-logo"><div class="nav-logo-icon">▶</div>RICH IPTV</a>
   <div class="nav-links">
-    <a href="#features">Fonctionnalités</a>
-    <a href="#pricing">Tarifs</a>
-    <a href="#faq">FAQ</a>
-    <a href="#contact">Contact</a>
+    <a href="#activation">Licence & Player</a>
+    <a href="admin.html">Admin</a>
   </div>
   <div class="nav-right">
-    <a href="https://devhertox.github.io/arich_iptv/auth.html" class="nav-login" data-umami-event="nav-login">
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
-        <circle cx="12" cy="7" r="4"/>
-      </svg>
-      <span>Mon compte</span>
-    </a>
-    <a href="#download" class="nav-cta" data-umami-event="cta-download-nav">Télécharger</a>
+    <span class="nav-pill" id="nav-lic-pill">Licence : verrouillée</span>
+    <a href="#activation" class="nav-cta">Activer</a>
   </div>
 </nav>
 
-<!-- ── HERO ─────────────────────────────────────── -->
 <div id="hero">
-  <div class="hero-bg">
-    <div class="hero-glow"></div>
-    <div class="hero-glow-2"></div>
-    <div class="hero-grid"></div>
-  </div>
-  <div class="hero-inner">
+  <div class="hero-grid">
     <div>
-      <div class="hero-tag">
-        <div class="hero-tag-dot"></div>
-        Player IPTV · Android
-      </div>
-      <h1>
-        Le player<br>
-        <span class="accent">IPTV</span> qui<br>
-        <span class="stroke">déchire.</span>
-      </h1>
-      <p class="hero-sub">
-        Connectez votre propre accès IPTV (Xtream Codes ou M3U) et profitez d'une expérience de lecture premium. Design soigné, zapping rapide, multi-playlists.
-      </p>
+      <div class="section-label">Player IPTV · Web & Android</div>
+      <h1>Lecteur <span class="accent">IPTV</span> rapide, prêt avec votre clé.</h1>
+      <p class="hero-sub">Design ARICH Player moderne et épuré : démarrage HLS rapide, zapping fluide, mode paysage mobile et outils avancés dans un menu compact.</p>
       <div class="hero-actions">
-        <a href="#download" class="btn-primary" data-umami-event="cta-download-hero">⬇ Télécharger l'app</a>
-        <a href="#pricing" class="btn-secondary" data-umami-event="cta-pricing-hero">Voir les offres →</a>
-      </div>
-      <div class="hero-login-strip">
-        <span>Déjà client ?</span>
-        <a href="https://devhertox.github.io/arich_iptv/auth.html" data-umami-event="hero-login-strip">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
-          Se connecter / Gérer mes playlists
-        </a>
-      </div>
-      <div class="hero-stats">
-        <div><span>Xtream</span><span>& M3U natif</span></div>
-        <div><span>4K / HD</span><span>Qualité max</span></div>
-        <div><span>Android</span><span>6.0+</span></div>
+        <a href="#activation" class="btn-primary">🔑 Entrer ma clé & lancer</a>
+        <a href="https://github.com/devhertox/arich_iptv/releases/latest/download/app-release.apk" class="btn-secondary" rel="noopener">⬇ APK Android</a>
       </div>
     </div>
-    <div class="hero-phone">
-      <div class="phone-wrap phone-float">
-        <div class="phone-frame">
-          <div class="phone-notch"></div>
-          <div class="phone-screen">
-            <div style="font-size:9px;color:var(--muted);margin-bottom:8px;font-weight:600;letter-spacing:1px;">EN DIRECT</div>
-            <div class="phone-channel">
-              <div class="ch-thumb" style="background:linear-gradient(135deg,#1a1a2e,#16213e);">📺</div>
-              <div class="ch-info"><div class="ch-name">Votre chaîne</div><div class="ch-cat">Votre accès IPTV</div></div>
-              <div class="ch-live">LIVE</div>
+    <div class="phone-card">
+      <div class="ch-preview"><div><strong>Mode Horizontal</strong><div style="font-size:12px;color:var(--muted)">Optimisé mobile & TV</div></div><span class="live-dot">LIVE</span></div>
+      <div class="ch-preview"><div><strong>Démarrage rapide</strong><div style="font-size:12px;color:var(--muted)">HLS adaptatif + réessai auto</div></div><span class="btn-sm">Pro</span></div>
+      <div class="ch-preview" style="margin-bottom:0"><div><strong>Import M3U & Externe</strong><div style="font-size:12px;color:var(--muted)">URL, local ou VLC</div></div><span class="btn-sm">Prêt</span></div>
+    </div>
+  </div>
+</div>
+
+<section id="activation">
+  <div class="license-box">
+    <div class="section-label">Activation & Accès Web</div>
+    <h2 style="font-family:'Syne',sans-serif;font-size:24px;">Vérifier et activer ma licence</h2>
+    <p style="color:var(--muted);font-size:13.5px;margin-top:6px;">
+      Entrez votre Device Key (depuis <code>admin.html</code>, <code>codes.json</code> ou <code>RICH-DEMO-2026</code>).
+    </p>
+    <div class="license-row">
+      <input class="input mono" id="check-device-key" style="flex:1;min-width:220px;text-transform:uppercase;" placeholder="Ex: RICH-XXXX-XXXX-XXXX" onkeydown="if(event.key==='Enter')verifyLicenseKey()" />
+      <button type="button" class="btn-primary" id="btn-check-lic" onclick="verifyLicenseKey()">Activer le player</button>
+    </div>
+    <div class="license-result" id="license-result"></div>
+
+    <div id="player-app">
+      <div class="player-top">
+        <div>
+          <strong style="font-family:'Syne',sans-serif;font-size:18px;">RICH IPTV Web Player</strong>
+          <div id="player-meta" style="font-size:12px;color:var(--green);margin-top:2px;"></div>
+        </div>
+        <button type="button" class="btn-sm danger" onclick="lockPlayer()">Verrouiller</button>
+      </div>
+
+      <div class="player-layout">
+        <div>
+          <div class="video-wrap" id="video-wrap">
+            <video id="iptv-video" controls playsinline></video>
+            <div class="status-badge" id="stream-status">Prêt</div>
+          </div>
+
+          <div class="player-controls">
+            <div style="min-width:0;flex:1">
+              <strong id="now-playing" style="font-size:13.5px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Aucune chaîne</strong>
+              <span id="now-sub" style="font-size:11px;color:var(--muted)">Sélectionnez une chaîne ou une playlist</span>
             </div>
-            <div class="phone-bar"><div class="phone-bar-fill"></div></div>
-            <div style="font-size:9px;color:var(--muted);margin-bottom:8px;font-weight:600;letter-spacing:1px;">PLAYLISTS</div>
-            <div class="phone-channel">
-              <div class="ch-thumb" style="background:linear-gradient(135deg,#0f2027,#203a43);">🎬</div>
-              <div class="ch-info"><div class="ch-name">Ma playlist M3U</div><div class="ch-cat">Films & Séries</div></div>
+            <button type="button" class="btn-sm" id="btn-more" onclick="toggleMore()">⋯ Plus</button>
+          </div>
+
+          <div class="main-btns">
+            <button type="button" class="btn-sm" onclick="zap(-1)">⏮ Préc.</button>
+            <button type="button" class="btn-sm" onclick="zap(1)">Suiv. ⏭</button>
+            <button type="button" class="btn-sm" id="btn-fav-current" onclick="toggleCurrentFav()">☆ Favori</button>
+            <button type="button" class="btn-sm grad" onclick="forceHorizontal()">↻ Paysage</button>
+          </div>
+
+          <div class="more-drawer" id="more-drawer">
+            <div class="drawer-grid">
+              <button type="button" class="btn-sm" onclick="loadDemoStreams()">▶ Démo HLS</button>
+              <button type="button" class="btn-sm" onclick="loadQuickM3U('Maroc','https://iptv-org.github.io/iptv/countries/ma.m3u')">🇲🇦 Maroc</button>
+              <button type="button" class="btn-sm" onclick="loadQuickM3U('France','https://iptv-org.github.io/iptv/countries/fr.m3u')">🇫🇷 France</button>
+              <button type="button" class="btn-sm" onclick="loadQuickM3U('Sports','https://iptv-org.github.io/iptv/categories/sports.m3u')">⚽ Sports</button>
+              <button type="button" class="btn-sm" onclick="document.getElementById('m3u-file').click()">📁 .m3u</button>
+              <button type="button" class="btn-sm" onclick="openExternalStream()">↗ VLC/Ext</button>
+              <button type="button" class="btn-sm" onclick="togglePiP()">⧉ PiP</button>
+              <button type="button" class="btn-sm" onclick="copyCurrentUrl()">📋 URL</button>
+              <button type="button" class="btn-sm" onclick="syncSupabasePlaylists()">☁ Sync</button>
             </div>
-            <div class="phone-channel">
-              <div class="ch-thumb" style="background:linear-gradient(135deg,#1a0000,#3d0000);">⚡</div>
-              <div class="ch-info"><div class="ch-name">Accès Xtream</div><div class="ch-cat">Compte principal</div></div>
-            </div>
-            <div class="phone-channel">
-              <div class="ch-thumb" style="background:linear-gradient(135deg,#0a0a0a,#1a1a1a);">➕</div>
-              <div class="ch-info"><div class="ch-name">Ajouter...</div><div class="ch-cat">Nouvelle playlist</div></div>
+            <input type="file" id="m3u-file" accept=".m3u,.m3u8,.txt" style="display:none" onchange="importLocalM3U(event)" />
+            <div class="license-row" style="margin-top:0">
+              <input class="input mono" id="pl-url" style="flex:1" placeholder="Coller une URL .m3u / .m3u8..." />
+              <button type="button" class="btn-sm grad" onclick="addAndLoadPlaylist()">Charger</button>
             </div>
           </div>
         </div>
-        <div class="phone-glow"></div>
-        <div class="phone-badge">
-          <div class="phone-badge-num">Multi</div>
-          <div class="phone-badge-label">Playlists</div>
+
+        <div class="panel">
+          <div class="panel-title">
+            <span>Chaînes & Listes</span>
+            <span id="ch-count" style="font-size:12px;color:var(--muted)">0</span>
+          </div>
+          <div class="tabs">
+            <button type="button" class="tab active" id="tab-channels" onclick="switchTab('channels')">Chaînes</button>
+            <button type="button" class="tab" id="tab-favorites" onclick="switchTab('favorites')">Favoris</button>
+            <button type="button" class="tab" id="tab-history" onclick="switchTab('history')">Récent</button>
+            <button type="button" class="tab" id="tab-playlists" onclick="switchTab('playlists')">Listes</button>
+          </div>
+          <input class="input" id="ch-search" placeholder="Rechercher..." style="padding:9px 12px;font-size:13px;" oninput="renderList()" />
+          <div class="list" id="player-list"></div>
         </div>
-        <div class="phone-badge-2">
-          <div class="rating"><span class="stars">★★★★★</span></div>
-          <div style="font-size:10px;color:var(--muted);margin-top:3px;">Top player</div>
-        </div>
       </div>
-    </div>
-  </div>
-</div>
-
-<!-- ── DISCLAIMER LÉGAL ──────────────────────────── -->
-<div style="max-width:900px;margin:0 auto;padding:0 48px;">
-  <div class="disclaimer-banner">
-    <span class="disc-icon">ℹ️</span>
-    <div>
-      <strong>Arich IPTV est un lecteur multimédia — nous ne fournissons aucun contenu.</strong>
-      Cette application est un outil technique permettant de lire des flux vidéo depuis vos propres accès IPTV (Xtream Codes, playlists M3U). Vous devez disposer de votre propre abonnement IPTV auprès du fournisseur de votre choix. Arich IPTV n'est pas responsable du contenu diffusé via l'application.
-    </div>
-  </div>
-</div>
-
-<!-- ── FEATURES ──────────────────────────────────── -->
-<section id="features">
-  <div class="section-label" data-ani="up" data-delay="0">Pourquoi Arich IPTV</div>
-  <h2 data-ani="up" data-delay="80">Conçu pour <span style="background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">l'expérience</span><br>ultime.</h2>
-  <p class="section-sub" data-ani="up" data-delay="160">Chaque détail est pensé pour que vous ne pensiez qu'à regarder.</p>
-
-  <div class="features-grid">
-    <div class="feat-card" data-ani="up" data-delay="0">
-      <div class="feat-icon" style="background:rgba(123,47,255,0.1);">🔌</div>
-      <h3>Compatible Xtream & M3U</h3>
-      <p>Connectez n'importe quel accès IPTV : URL Xtream Codes (login/mdp) ou lien M3U direct. Détection automatique du format.</p>
-    </div>
-    <div class="feat-card" data-ani="up" data-delay="80">
-      <div class="feat-icon" style="background:rgba(10,132,255,0.1);">📋</div>
-      <h3>Multi-playlists</h3>
-      <p>Gérez plusieurs comptes IPTV en parallèle. Basculez d'un accès à l'autre en un tap, sans vous déconnecter.</p>
-    </div>
-    <div class="feat-card" data-ani="up" data-delay="160">
-      <div class="feat-icon" style="background:rgba(48,209,88,0.1);">⚡</div>
-      <h3>Zapping instantané</h3>
-      <p>Player optimisé avec buffer réduit à 32 Mo. La vidéo démarre en quelques secondes, même en 4K.</p>
-    </div>
-    <div class="feat-card" data-ani="up" data-delay="0">
-      <div class="feat-icon" style="background:rgba(255,214,10,0.1);">⭐</div>
-      <h3>Favoris & Historique</h3>
-      <p>Retrouvez vos chaînes préférées et reprenez exactement où vous en étiez, avec mémorisation de la position.</p>
-    </div>
-    <div class="feat-card" data-ani="up" data-delay="80">
-      <div class="feat-icon" style="background:rgba(255,45,85,0.1);">📱</div>
-      <h3>Android TV & Mobile</h3>
-      <p>Interface adaptée au tactile et à la télécommande. Compatible Android TV, Google TV, Fire Stick avec sideload.</p>
-    </div>
-    <div class="feat-card" data-ani="up" data-delay="160">
-      <div class="feat-icon" style="background:rgba(10,132,255,0.1);">🔑</div>
-      <h3>Licence par appareil</h3>
-      <p>Une licence = un appareil identifié par sa Device Key unique. Transfert possible sur demande.</p>
     </div>
   </div>
 </section>
 
-<!-- ── PRICING ───────────────────────────────────── -->
-<section id="pricing" style="max-width:1200px;margin:0 auto;padding:120px 48px;">
-  <div class="section-label" data-ani="up" data-delay="0" style="text-align:center;">Tarifs</div>
-  <h2 data-ani="up" data-delay="80" style="text-align:center;">Simple. Honnête.<br><span style="background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">Sans surprise.</span></h2>
-  <p class="section-sub" data-ani="up" data-delay="160" style="text-align:center;margin:0 auto;">Accès au player uniquement — apportez votre propre source IPTV.</p>
-
-  <div class="pricing-grid">
-    <div class="plan-card" data-ani="left" data-delay="0">
-      <div class="plan-name">Annuel</div>
-      <div class="plan-desc">Idéal pour tester le player</div>
-      <div class="plan-price">
-        <span class="currency">€</span><span class="amount">2,99</span><span class="period">/ an</span>
-      </div>
-      <ul class="plan-features">
-        <li><span class="check">✓</span> Player Xtream Codes & M3U</li>
-        <li><span class="check">✓</span> Multi-playlists illimitées</li>
-        <li><span class="check">✓</span> Favoris & Historique</li>
-        <li><span class="check">✓</span> 1 appareil (Device Key)</li>
-        <li class="muted"><span class="cross">–</span> <span>Mises à jour prioritaires</span></li>
-      </ul>
-      <button class="plan-btn outline" onclick="startCheckout('yearly')" data-plan="yearly">Activer pour 2,99€/an</button>
-    </div>
-
-    <div class="plan-card featured" data-ani="scale" data-delay="120">
-      <div class="plan-badge">🔥 Meilleur choix</div>
-      <div class="plan-name">À vie</div>
-      <div class="plan-desc">Payez une fois, profitez toujours</div>
-      <div class="plan-price">
-        <span class="currency">€</span><span class="amount">4,99</span><span class="period">une seule fois</span>
-      </div>
-      <ul class="plan-features">
-        <li><span class="check">✓</span> Player Xtream Codes & M3U</li>
-        <li><span class="check">✓</span> Multi-playlists illimitées</li>
-        <li><span class="check">✓</span> Favoris & Historique</li>
-        <li><span class="check">✓</span> 1 appareil (Device Key)</li>
-        <li><span class="check">✓</span> Mises à jour à vie</li>
-      </ul>
-      <button class="plan-btn solid" data-plan="lifetime" onclick="startCheckout('lifetime')">Acheter la licence à vie</button>
-    </div>
-  </div>
-
-  <div class="pricing-disclaimer" data-ani="up" data-delay="0">
-    <strong style="color:rgba(255,255,255,0.7);display:block;margin-bottom:6px;">⚠️ Important — À lire avant d'acheter</strong>
-    Arich IPTV est un <strong style="color:rgba(255,255,255,0.6)">lecteur multimédia</strong> uniquement. L'abonnement donne accès à l'application player.
-    <strong style="color:rgba(255,255,255,0.6)">Aucun contenu, aucune chaîne, aucun film ne sont inclus.</strong>
-    Vous devez posséder votre propre accès IPTV (Xtream Codes ou M3U) auprès d'un fournisseur tiers.
-    La licence est liée à votre appareil via sa Device Key (visible dans Paramètres → Appareil).
-    Paiement via PayPal ou carte bancaire. Activation sous 2h après réception de votre Device Key.
-  </div>
-  <p style="text-align:center;font-size:12px;color:var(--muted);margin-top:16px;">
-    Satisfait ou remboursé sous 7 jours · Sans engagement pour le mensuel
-  </p>
-</section>
-
-<!-- ── DOWNLOAD ───────────────────────────────────── -->
-<section id="download" style="max-width:1200px;margin:0 auto;padding:0 48px 120px;">
-  <div class="dl-wrapper" data-ani="scale" data-delay="0">
-    <div class="dl-glow"></div>
-    <div style="position:relative;z-index:1;">
-      <div class="section-label" style="text-align:center;">Téléchargement</div>
-      <h2 style="text-align:center;margin-top:10px;">Installez le player<br><span style="background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">en 30 secondes.</span></h2>
-      <p style="text-align:center;color:var(--muted);font-size:15px;margin-top:14px;">Disponible sur Android. iOS bientôt.</p>
-      <div class="dl-buttons">
-        <a href="https://github.com/devhertox/arich_iptv/releases/latest/download/app-release.apk" class="dl-btn dark" data-umami-event="download-apk">
-          <div class="dl-icon">⬇</div>
-          <div class="dl-text"><strong>Télécharger l'APK</strong><span>Android · v1.2.0 · 100 Mo</span></div>
-        </a>
-        <a href="https://play.google.com/store" target="_blank" class="dl-btn dark-outline" data-umami-event="download-playstore">
-          <div class="dl-icon" style="font-size:26px;">▶</div>
-          <div class="dl-text"><strong>Google Play</strong><span>Bientôt disponible</span></div>
-        </a>
-      </div>
-      <p class="dl-note">Android 6.0+ requis · Activer "Sources inconnues" pour l'APK · Gratuit à télécharger, licence requise</p>
-    </div>
-  </div>
-</section>
-
-<!-- ── FAQ ────────────────────────────────────────── -->
-<section id="faq" style="max-width:800px;">
-  <div class="section-label" data-ani="up" data-delay="0">FAQ</div>
-  <h2 data-ani="up" data-delay="80">Questions <span style="background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">fréquentes.</span></h2>
-
-  <div class="faq-list">
-    <div class="faq-item" data-ani="up" data-delay="0">
-      <div class="faq-q" onclick="toggleFaq(this)">Qu'est-ce qu'Arich IPTV exactement ?<div class="faq-arrow">+</div></div>
-      <div class="faq-a">Arich IPTV est un <strong>lecteur multimédia</strong> pour Android, similaire à VLC ou TiviMate. Il ne fournit aucun contenu. Vous connectez votre propre accès IPTV (un lien M3U ou des identifiants Xtream Codes obtenus auprès d'un fournisseur tiers), et l'application vous permet de lire ces flux avec une interface premium.</div>
-    </div>
-    <div class="faq-item" data-ani="up" data-delay="60">
-      <div class="faq-q" onclick="toggleFaq(this)">Comment activer ma licence ?<div class="faq-arrow">+</div></div>
-      <div class="faq-a">Après téléchargement, ouvrez l'app → Paramètres → Appareil. Vous y trouverez votre <strong>Device Key</strong> unique (format ARICH-XXXX-XXXX-XXXX). Envoyez-la nous via le formulaire de contact ou WhatsApp avec votre preuve de paiement. L'activation est effectuée sous 2h.</div>
-    </div>
-    <div class="faq-item" data-ani="up" data-delay="120">
-      <div class="faq-q" onclick="toggleFaq(this)">Est-ce que vous fournissez les chaînes ou l'accès IPTV ?<div class="faq-arrow">+</div></div>
-      <div class="faq-a">Non, absolument pas. Nous ne fournissons aucun contenu, aucune chaîne, aucun film. Arich IPTV est uniquement un lecteur. Vous devez disposer de votre propre abonnement IPTV auprès du fournisseur de votre choix pour utiliser l'application.</div>
-    </div>
-    <div class="faq-item" data-ani="up" data-delay="0">
-      <div class="faq-q" onclick="toggleFaq(this)">Comment ajouter mon accès IPTV dans l'app ?<div class="faq-arrow">+</div></div>
-      <div class="faq-a">Au premier lancement, l'app vous propose 3 modes : Xtream Codes (URL serveur + login + mot de passe), URL M3U directe, ou flux direct. Vous pouvez ensuite ajouter plusieurs playlists depuis Paramètres → Playlists → Ajouter une playlist.</div>
-    </div>
-    <div class="faq-item" data-ani="up" data-delay="60">
-      <div class="faq-q" onclick="toggleFaq(this)">La licence est-elle liée à mon appareil ?<div class="faq-arrow">+</div></div>
-      <div class="faq-a">Oui. Chaque licence est liée à une Device Key unique générée par votre appareil Android. En cas de changement d'appareil (achat, factory reset), contactez le support pour transfert gratuit de la licence.</div>
-    </div>
-    <div class="faq-item" data-ani="up" data-delay="120">
-      <div class="faq-q" onclick="toggleFaq(this)">Est-ce compatible avec ma Smart TV ?<div class="faq-arrow">+</div></div>
-      <div class="faq-a">L'application est disponible en APK Android. Si votre TV tourne sous Android TV ou Google TV, vous pouvez l'installer via sideload. Pour les autres TV, utilisez un boîtier Android (Fire Stick, MiBox, Chromecast avec Google TV, etc.).</div>
-    </div>
-    <div class="faq-item" data-ani="up" data-delay="180">
-      <div class="faq-q" onclick="toggleFaq(this)">Puis-je essayer avant d'acheter ?<div class="faq-arrow">+</div></div>
-      <div class="faq-a">Oui. L'application est gratuite à télécharger et peut être utilisée en mode limité sans licence. Pour une expérience complète, une période d'essai de 48h peut être accordée sur demande via le formulaire contact en indiquant votre Device Key.</div>
-    </div>
-  </div>
-</section>
-
-<!-- ── CONTACT ────────────────────────────────────── -->
-<section id="contact" style="max-width:1100px;">
-  <div class="section-label" data-ani="up" data-delay="0">Contact</div>
-  <h2 data-ani="up" data-delay="80">On est là <span style="background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">pour vous.</span></h2>
-
-  <div class="contact-grid">
-    <div class="contact-info" data-ani="left" data-delay="0">
-      <p style="font-size:15px;color:var(--muted);line-height:1.7;margin-bottom:8px;">
-        Support réactif, généralement sous 2h. Pensez à inclure votre Device Key pour toute demande d'activation ou de transfert de licence.
-      </p>
-      <a href="https://wa.me/212682375935" target="_blank" class="contact-chip" data-umami-event="contact-whatsapp">
-        <div class="contact-chip-icon" style="background:rgba(37,211,102,0.1);">💬</div>
-        <div class="contact-chip-text"><strong>WhatsApp</strong><span>Réponse rapide · +212 06 82 37 59 35</span></div>
-      </a>
-      <a href="mailto:contact@arich.fr" class="contact-chip" data-umami-event="contact-email">
-        <div class="contact-chip-icon" style="background:rgba(10,132,255,0.1);">✉️</div>
-        <div class="contact-chip-text"><strong>Email</strong><span>contact@arich.fr</span></div>
-      </a>
-      <a href="https://t.me/arichiptv" target="_blank" class="contact-chip" data-umami-event="contact-telegram">
-        <div class="contact-chip-icon" style="background:rgba(10,132,255,0.08);">🛫</div>
-        <div class="contact-chip-text"><strong>Telegram</strong><span>@arichiptv</span></div>
-      </a>
-    </div>
-
-    <form class="contact-form" data-ani="right" data-delay="100" onsubmit="sendForm(event)">
-      <div class="form-row">
-        <input class="form-input" id="fname" placeholder="Votre prénom" />
-        <input class="form-input" id="femail" type="email" placeholder="Email" />
-      </div>
-      <input class="form-input" id="fsubject" placeholder="Sujet (ex: Activation licence à vie)" />
-      <input class="form-input" id="fdevicekey" placeholder="Votre Device Key (ex: ARICH-XXXX-XXXX-XXXX)" />
-      <textarea class="form-input" id="fmessage" rows="4" placeholder="Votre message..."></textarea>
-      <button type="submit" class="form-submit" data-umami-event="contact-form-submit">Envoyer le message →</button>
-    </form>
-  </div>
-</section>
-
-<!-- ── FOOTER ─────────────────────────────────────── -->
 <footer>
-  <div class="footer-logo">
-    <div class="nav-logo-icon" style="width:28px;height:28px;font-size:13px;">▶</div>
-    ARICH IPTV
-  </div>
-  <div class="footer-links">
-    <a href="#features">Fonctionnalités</a>
-    <a href="#pricing">Tarifs</a>
-    <a href="#faq">FAQ</a>
-    <a href="#contact">Contact</a>
-    <a href="manage-playlist.html">Playlists</a>
-    <a href="privacy-policy.html">Confidentialité</a>
-    <a href="#">CGU</a>
-    <a href="https://devhertox.github.io/arich_iptv/auth.html" class="footer-login-link" data-umami-event="footer-login">
-      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="-webkit-text-fill-color:initial;"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
-      Mon compte →
-    </a>
-  </div>
-  <div class="footer-copy">© 2025 Arich IPTV · Lecteur multimédia uniquement · Aucun contenu fourni</div>
+  <div>© 2026 RICH IPTV · Lecteur multimédia uniquement</div>
+  <div><a href="#activation">Licence</a><a href="admin.html">Admin</a></div>
 </footer>
 
 <script>
-  // ── Custom cursor ────────────────────────────────────────────────────────
-  const cursor = document.getElementById('cursor');
-  const ring   = document.getElementById('cursor-ring');
-  let cx = 0, cy = 0, rx = 0, ry = 0;
-  document.addEventListener('mousemove', e => { cx = e.clientX; cy = e.clientY; });
-  document.querySelectorAll('a,button,.feat-card,.faq-q,.plan-card,.contact-chip,.phone-channel').forEach(el => {
-    el.addEventListener('mouseenter', () => document.body.classList.add('hovering'));
-    el.addEventListener('mouseleave', () => document.body.classList.remove('hovering'));
-  });
-  (function animateCursor() {
-    rx += (cx - rx) * 0.12; ry += (cy - ry) * 0.12;
-    cursor.style.left = cx + 'px'; cursor.style.top = cy + 'px';
-    ring.style.left = rx + 'px'; ring.style.top = ry + 'px';
-    requestAnimationFrame(animateCursor);
-  })();
+  const SB_URL  = 'https://wpsuymaeqwgwogjcdmvg.supabase.co';
+  const SB_ANON = 'sb_publishable_V_jNtRcP71YBzd3UIUtKNQ_uwbKXB8b';
+  const STORAGE = { key:'rich_iptv_device_key', pl:'rich_iptv_playlists_v5', fav:'rich_iptv_favorites_v5', hist:'rich_iptv_history_v5' };
 
-  // ── Scroll animation — système data-ani ─────────────────────────────────
-  // Principe : chaque élément [data-ani] démarre opacity:0 (CSS).
-  // Au scroll, dès qu'il entre dans le viewport, on lui ajoute .ani-go
-  // et on applique animation-delay via style inline (data-delay en ms).
-  // Aucun IntersectionObserver — on utilise getBoundingClientRect() sur scroll + load.
+  const readJSON = (k, fb) => {
+    try { const v = JSON.parse(localStorage.getItem(k) || 'null'); return Array.isArray(fb) ? (Array.isArray(v) ? v : fb) : (v ?? fb); }
+    catch (_) { return fb; }
+  };
+  const esc = s => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  const isSafeUrl = u => /^https?:\/\//i.test(String(u || '').trim());
 
-  const aniEls = Array.from(document.querySelectorAll('[data-ani]'));
+  let hls = null, retryCount = 0, activeTab = 'channels';
+  let playlists = readJSON(STORAGE.pl, []);
+  let favorites = readJSON(STORAGE.fav, []);
+  let historyItems = readJSON(STORAGE.hist, []);
+  let channels = [], visibleItems = [], currentChannel = null, currentIndex = -1;
 
-  function checkAni() {
-    const wh = window.innerHeight;
-    aniEls.forEach(el => {
-      if (el.classList.contains('ani-go')) return; // déjà déclenché
-      const rect = el.getBoundingClientRect();
-      if (rect.top < wh - 40) {
-        const delay = el.dataset.delay || 0;
-        el.style.animationDelay = delay + 'ms';
-        el.classList.add('ani-go');
+  const toast = (m) => { const t = document.getElementById('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(window.__tt); window.__tt = setTimeout(() => t.classList.remove('show'), 2500); };
+  const setStatus = (txt, cls='') => { const b = document.getElementById('stream-status'); b.textContent = txt; b.className = 'status-badge' + (cls ? ' ' + cls : ''); };
+  const saveStorage = () => {
+    try {
+      localStorage.setItem(STORAGE.pl, JSON.stringify(playlists));
+      localStorage.setItem(STORAGE.fav, JSON.stringify(favorites));
+      localStorage.setItem(STORAGE.hist, JSON.stringify(historyItems));
+    } catch (_) {}
+  };
+
+  function toggleMore() {
+    const d = document.getElementById('more-drawer');
+    d.classList.toggle('open');
+    document.getElementById('btn-more').classList.toggle('active', d.classList.contains('open'));
+  }
+
+  async function forceHorizontal() {
+    const wrap = document.getElementById('video-wrap');
+    try { if (wrap.requestFullscreen && !document.fullscreenElement) await wrap.requestFullscreen(); } catch (_) {}
+    try {
+      if (screen.orientation?.lock) { await screen.orientation.lock('landscape'); toast('Mode paysage activé'); return; }
+    } catch (_) {}
+    if (window.matchMedia('(orientation: portrait)').matches) {
+      document.body.classList.add('force-landscape');
+      wrap.classList.add('rotated');
+      toast('Paysage forcé');
+    }
+  }
+  function exitHorizontal() {
+    document.body.classList.remove('force-landscape');
+    document.getElementById('video-wrap')?.classList.remove('rotated');
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  }
+
+  function unlockPlayer(infoText) {
+    document.getElementById('player-app').classList.add('unlocked');
+    document.getElementById('player-meta').textContent = infoText;
+    const pill = document.getElementById('nav-lic-pill');
+    pill.textContent = 'Licence : active'; pill.classList.add('active');
+    if (historyItems.length) { channels = [...historyItems]; renderList(); updateCurrentFavBtn(); }
+    else loadDemoStreams(false);
+  }
+  function lockPlayer() {
+    exitHorizontal();
+    try { localStorage.removeItem(STORAGE.key); } catch (_) {}
+    document.getElementById('player-app').classList.remove('unlocked');
+    const pill = document.getElementById('nav-lic-pill');
+    pill.textContent = 'Licence : verrouillée'; pill.classList.remove('active');
+    if (hls) { hls.destroy(); hls = null; }
+    const v = document.getElementById('iptv-video');
+    v.pause(); v.removeAttribute('src'); v.load();
+    toast('Session verrouillée');
+  }
+
+  async function verifyLicenseKey(silent=false) {
+    const key = (document.getElementById('check-device-key').value || '').trim().toUpperCase();
+    const out = document.getElementById('license-result');
+    const btn = document.getElementById('btn-check-lic');
+    if (!key) { out.className='license-result bad'; out.textContent='Veuillez saisir une Device Key.'; return; }
+
+    btn.disabled = true; btn.textContent = 'Vérification...';
+    try {
+      let lic = null;
+      const r = await fetch(`${SB_URL}/rest/v1/licenses?device_key=eq.${encodeURIComponent(key)}&select=device_key,plan,status,expires_at&limit=1`, {
+        headers: { apikey: SB_ANON, Authorization: `Bearer ${SB_ANON}` }
+      }).catch(() => null);
+      if (r?.ok) { const rows = await r.json(); if (rows?.length) lic = rows[0]; }
+      if (!lic) {
+        const cr = await fetch('codes.json').catch(() => null);
+        if (cr?.ok) {
+          const codes = await cr.json();
+          const mk = Object.keys(codes || {}).find(k => k.toUpperCase() === key);
+          if (mk) lic = { device_key: key, plan: codes[mk].plan || 'vip', status: 'active', expires_at: codes[mk].expires_at || null };
+        }
       }
-    });
+      if (!lic && key === 'RICH-DEMO-2026') lic = { device_key: key, plan: 'demo', status: 'active', expires_at: null };
+
+      const valid = lic && lic.status === 'active' && (!lic.expires_at || new Date(lic.expires_at) > new Date());
+      if (!valid) { out.className='license-result bad'; out.textContent='✗ Clé invalide, expirée ou révoquée.'; return; }
+
+      try { localStorage.setItem(STORAGE.key, key); } catch (_) {}
+      const expLabel = lic.expires_at ? new Date(lic.expires_at).toLocaleDateString('fr-FR') : 'À vie';
+      out.className='license-result ok'; out.textContent=`✓ Licence active (${lic.plan}) — Exp : ${expLabel}.`;
+      unlockPlayer(`Clé ${key} · Plan ${lic.plan} · Exp: ${expLabel}`);
+      if (!silent) toast('Player débloqué !');
+    } finally { btn.disabled = false; btn.textContent = 'Activer le player'; }
   }
 
-  // Lancement au scroll et au resize
-  window.addEventListener('scroll', checkAni, { passive: true });
-  window.addEventListener('resize', checkAni, { passive: true });
-
-  // Lancement immédiat au chargement (éléments déjà visibles dès le départ)
-  // On attend que le DOM soit prêt + un micro-délai pour les layouts
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', () => setTimeout(checkAni, 50));
-  } else {
-    setTimeout(checkAni, 50);
+  function parseM3U(txt) {
+    const out = []; let name = '', group = '';
+    for (const raw of txt.split(/\r?\n/)) {
+      const l = raw.trim(); if (!l) continue;
+      if (l.startsWith('#EXTINF:')) {
+        group = (l.match(/group-title="([^"]*)"/i) || [])[1] || '';
+        name = l.split(',').pop().trim() || 'Chaîne';
+      } else if (!l.startsWith('#') && isSafeUrl(l)) {
+        out.push({ name: name || 'Flux', group, url: l }); name=''; group='';
+      }
+    }
+    return out;
   }
 
-  // ── FAQ accordion ────────────────────────────────────────────────────────
-  function toggleFaq(el) {
-    const item = el.parentElement;
-    const isOpen = item.classList.contains('open');
-    document.querySelectorAll('.faq-item').forEach(i => i.classList.remove('open'));
-    if (!isOpen) item.classList.add('open');
-  }
-
-  // ── Contact avec plan pré-rempli ─────────────────────────────────────────
-  function openContact(plan) {
-    document.getElementById('fsubject').value = 'Activation licence — ' + plan;
-    document.getElementById('contact').scrollIntoView({ behavior: 'smooth' });
-    setTimeout(() => document.getElementById('fname').focus(), 800);
-  }
-
-  // ── Form submit → Formspree ──────────────────────────────────────────────
-  async function sendForm(e) {
-    e.preventDefault();
-    const name      = document.getElementById('fname').value.trim();
-    const email     = document.getElementById('femail').value.trim();
-    const subject   = document.getElementById('fsubject').value.trim() || 'Contact';
-    const deviceKey = document.getElementById('fdevicekey').value.trim();
-    const message   = document.getElementById('fmessage').value.trim();
-    if (!name || !email || !message) { showToast('⚠️ Remplissez tous les champs obligatoires'); return; }
+  async function loadPlaylistChannels(pl) {
+    if (!pl?.url || !isSafeUrl(pl.url)) return toast('URL de playlist invalide');
+    setStatus('Chargement...');
     try {
-      const res = await fetch('https://formspree.io/f/xgolqeyj', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-        body: JSON.stringify({ name, email, subject, message, deviceKey: deviceKey || 'Non renseignée', _subject: `[Arich IPTV] ${subject}` }),
-      });
-      if (res.ok) { showToast('✓ Message envoyé !'); e.target.reset(); }
-      else { showToast('✗ Erreur, réessayez'); }
-    } catch { showToast('✗ Erreur réseau'); }
+      const r = await fetch(pl.url);
+      const t = await r.text();
+      const parsed = (t.includes('#EXTM3U') || t.includes('#EXTINF')) ? parseM3U(t) : [{ name: pl.name || 'Flux', group:'Direct', url: pl.url }];
+      channels = parsed.length ? parsed : [{ name: pl.name || 'Flux', group:'Direct', url: pl.url }];
+    } catch (_) {
+      channels = [{ name: pl.name || 'Flux direct', group:'Direct', url: pl.url }];
+      toast('CORS détecté — utilisez .m3u local ou VLC/Ext');
+    }
+    switchTab('channels');
+    if (channels[0]) playChannel(channels[0], 0);
   }
 
-  function showToast(msg) {
-    const t = document.getElementById('toast');
-    t.textContent = msg; t.classList.add('show');
-    setTimeout(() => t.classList.remove('show'), 3000);
-  }
-
-  // ── Tracking sessions site (Supabase) ───────────────────────────────────
-  const SUPABASE_URL  = 'https://aynucieohuowgkwyftiy.supabase.co';
-  const SUPABASE_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImF5bnVjaWVvaHVvd2drd3lmdGl5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzIyOTIxMDMsImV4cCI6MjA4Nzg2ODEwM30.H43CVcyzEuYBQfBIlkn16r5uk768isHr4DeLduo1ETk';
-  const _siteSession = { start: Date.now(), referrer: document.referrer || 'direct', path: location.pathname, country: null };
-  fetch('https://ipapi.co/json/').then(r => r.json()).then(d => { _siteSession.country = d.country_name || d.country; }).catch(() => {});
-
-  async function _sendSiteSession() {
-    const duration = Math.round((Date.now() - _siteSession.start) / 1000);
-    if (duration < 3) return;
+  async function syncSupabasePlaylists() {
     try {
-      await fetch(`${SUPABASE_URL}/rest/v1/site_sessions`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'apikey': SUPABASE_ANON, 'Authorization': `Bearer ${SUPABASE_ANON}`, 'Prefer': 'return=minimal' },
-        body: JSON.stringify({ duration_seconds: duration, country: _siteSession.country, referrer: _siteSession.referrer, path: _siteSession.path, user_agent: navigator.userAgent, created_at: new Date().toISOString() }),
+      const r = await fetch(`${SB_URL}/rest/v1/playlists?select=name,url&limit=50`, { headers: { apikey: SB_ANON, Authorization: `Bearer ${SB_ANON}` } });
+      const rows = await r.json();
+      let added = 0;
+      if (Array.isArray(rows)) rows.forEach(x => { if (isSafeUrl(x.url) && !playlists.some(p => p.url === x.url)) { playlists.unshift({ name:x.name||'Admin', url:x.url }); added++; } });
+      saveStorage(); switchTab('playlists'); toast(added ? `${added} liste(s) ajoutée(s)` : 'Déjà à jour');
+    } catch (_) { toast('Erreur sync'); }
+  }
+
+  function loadQuickM3U(name, url) {
+    const pl = { name, url };
+    if (!playlists.some(p => p.url === url)) { playlists.unshift(pl); saveStorage(); }
+    loadPlaylistChannels(pl);
+  }
+  function addAndLoadPlaylist() {
+    const url = (document.getElementById('pl-url').value || '').trim();
+    if (!isSafeUrl(url)) return toast('Collez une URL http(s) valide');
+    const pl = { name: `Liste ${playlists.length + 1}`, url };
+    playlists.unshift(pl); saveStorage(); document.getElementById('pl-url').value = '';
+    loadPlaylistChannels(pl);
+  }
+  function loadDemoStreams(auto=true) {
+    channels = [
+      { name:'Big Buck Bunny (HLS)', group:'Démo', url:'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8' },
+      { name:'Sintel 4K (HLS)', group:'Démo', url:'https://bitdash-a.akamaihd.net/content/sintel/hls/playlist.m3u8' }
+    ];
+    switchTab('channels'); if (auto) playChannel(channels[0], 0);
+  }
+  function importLocalM3U(e) {
+    const f = e.target.files?.[0]; if (!f) return;
+    const r = new FileReader();
+    r.onload = () => { const p = parseM3U(String(r.result||'')); if (!p.length) return toast('Aucun flux valide'); channels=p; switchTab('channels'); playChannel(channels[0],0); toast(`${p.length} chaînes`); };
+    r.readAsText(f); e.target.value='';
+  }
+
+  const videoEl = document.getElementById('iptv-video');
+  videoEl.addEventListener('playing', () => setStatus('En direct', 'live'));
+  videoEl.addEventListener('error', () => {
+    if (!hls && currentChannel?.url) setStatus('Erreur flux', 'err');
+  });
+
+  function playChannel(ch, idx=-1, isRetry=false) {
+    if (!ch?.url || !isSafeUrl(ch.url)) return toast('URL de flux invalide');
+    currentChannel = ch; if (idx >= 0) currentIndex = idx; if (!isRetry) retryCount = 0;
+    document.getElementById('now-playing').textContent = ch.name;
+    document.getElementById('now-sub').textContent = ch.group || 'En direct';
+    setStatus(isRetry ? 'Réessai...' : 'Chargement...');
+    if (hls) { hls.destroy(); hls = null; }
+
+    if (window.Hls?.isSupported() && ch.url.includes('.m3u8')) {
+      hls = new Hls({
+        enableWorker:true, lowLatencyMode:true, startLevel:0,
+        maxBufferLength:6, maxMaxBufferLength:15, backBufferLength:5,
+        manifestLoadingTimeOut:4500, fragLoadingTimeOut:6000,
+        manifestLoadingMaxRetry:1, fragLoadingMaxRetry:2, startFragPrefetch:true
       });
-    } catch {}
-  }
-  window.addEventListener('pagehide', _sendSiteSession);
-  window.addEventListener('beforeunload', _sendSiteSession);
-  async function startCheckout(plan) {
-  const btn = document.querySelector(`[data-plan="${plan}"]`)
-  btn.disabled = true
-  btn.textContent = 'Chargement...'
+      hls.loadSource(ch.url); hls.attachMedia(videoEl);
+      hls.on(Hls.Events.MANIFEST_PARSED, () => { setStatus('En direct', 'live'); videoEl.play().catch(()=>{}); });
+      hls.on(Hls.Events.ERROR, (_, d) => {
+        if (!d?.fatal) return;
+        if (retryCount < 1) { retryCount++; playChannel(ch, idx, true); } else setStatus('Bloqué / Hors ligne', 'err');
+      });
+    } else {
+      videoEl.src = ch.url;
+      videoEl.play().catch(()=>{});
+    }
 
-  // Récupère la session Supabase si connecté
-  const { data: { session } } = await supabase.auth.getSession()
-
-  // Demande la device_key si pas connecté
-  const deviceKey = prompt('Entrez la clé de votre appareil\n(visible dans ARICH IPTV → Paramètres → Infos appareil)')
-  if (!deviceKey) { btn.disabled = false; btn.textContent = 'Acheter'; return }
-
-  const res = await fetch('https://aynucieohuowgkwyftiy.supabase.co/functions/v1/create-checkout', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      plan,
-      deviceKey: deviceKey.trim().toUpperCase(),
-      userId:  session?.user?.id  || null,
-      email:   session?.user?.email || null,
-    })
-  })
-
-  const data = await res.json()
-  if (data.error) {
-    alert('❌ ' + data.error)
-    btn.disabled = false
-    btn.textContent = 'Acheter'
-    return
+    historyItems = [ch, ...historyItems.filter(x => x.url !== ch.url)].slice(0, 30);
+    saveStorage(); updateCurrentFavBtn(); renderList();
   }
 
-  window.location.href = data.url
-}
+  function zap(d) { if (!channels.length) return; const n = (currentIndex + d + channels.length) % channels.length; playChannel(channels[n], n); }
+  function toggleFavorite(ch) {
+    if (!ch?.url) return;
+    const ex = favorites.some(x => x.url === ch.url);
+    favorites = ex ? favorites.filter(x => x.url !== ch.url) : [ch, ...favorites];
+    saveStorage(); updateCurrentFavBtn(); renderList();
+  }
+  function toggleCurrentFav() { if (!currentChannel) return; toggleFavorite(currentChannel); }
+  function updateCurrentFavBtn() { const b = document.getElementById('btn-fav-current'); if (b) b.textContent = (currentChannel && favorites.some(f => f.url === currentChannel.url)) ? '★ Favori' : '☆ Favori'; }
+  function switchTab(t) { activeTab = t; ['channels','favorites','history','playlists'].forEach(id => document.getElementById('tab-'+id)?.classList.toggle('active', id===t)); renderList(); }
+
+  function renderList() {
+    const q = (document.getElementById('ch-search').value || '').toLowerCase();
+    const box = document.getElementById('player-list');
+    if (activeTab === 'playlists') {
+      visibleItems = playlists;
+      document.getElementById('ch-count').textContent = playlists.length;
+      box.innerHTML = playlists.map((p, i) => `
+        <div class="row-item">
+          <button type="button" class="ch-play" data-action="load-pl" data-idx="${i}"><strong>${esc(p.name)}</strong><span class="ch-cat mono">${esc(p.url)}</span></button>
+          <button type="button" class="btn-sm danger" data-action="del-pl" data-idx="${i}">✕</button>
+        </div>`).join('') || '<div style="color:var(--muted);font-size:12.5px">Aucune liste</div>';
+      return;
+    }
+    const base = activeTab==='favorites' ? favorites : (activeTab==='history' ? historyItems : channels);
+    visibleItems = base.filter(c => !q || `${c.name} ${c.group||''}`.toLowerCase().includes(q));
+    document.getElementById('ch-count').textContent = visibleItems.length;
+    box.innerHTML = visibleItems.map((c, i) => {
+      const f = favorites.some(x => x.url === c.url);
+      const act = currentChannel && currentChannel.url === c.url;
+      return `
+        <div class="row-item ${act ? 'active' : ''}">
+          <button type="button" class="ch-play" data-action="play-ch" data-idx="${i}">▶ ${esc(c.name)}${c.group ? `<span class="ch-cat">${esc(c.group)}</span>` : ''}</button>
+          <button type="button" class="btn-sm" data-action="fav-ch" data-idx="${i}">${f ? '★' : '☆'}</button>
+        </div>`;
+    }).join('') || '<div style="color:var(--muted);font-size:12.5px">Aucune chaîne</div>';
+  }
+
+  document.getElementById('player-list').addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-action]');
+    if (!btn) return;
+    const idx = Number(btn.dataset.idx);
+    const act = btn.dataset.action;
+    if (act === 'load-pl' && playlists[idx]) loadPlaylistChannels(playlists[idx]);
+    if (act === 'del-pl' && playlists[idx]) { playlists.splice(idx, 1); saveStorage(); renderList(); }
+    if (act === 'play-ch' && visibleItems[idx]) playChannel(visibleItems[idx], idx);
+    if (act === 'fav-ch' && visibleItems[idx]) toggleFavorite(visibleItems[idx]);
+  });
+
+  function copyCurrentUrl() { if (!currentChannel?.url) return; navigator.clipboard?.writeText(currentChannel.url); toast('URL copiée'); }
+  function openExternalStream() { if (!currentChannel?.url || !isSafeUrl(currentChannel.url)) return; window.open(currentChannel.url, '_blank', 'noopener,noreferrer'); }
+  function togglePiP() { if (document.pictureInPictureElement) document.exitPictureInPicture().catch(()=>{}); else videoEl.requestPictureInPicture?.().catch(()=>toast('PiP indisponible')); }
+
+  window.addEventListener('DOMContentLoaded', () => {
+    try {
+      const s = localStorage.getItem(STORAGE.key);
+      if (s) { document.getElementById('check-device-key').value = s; verifyLicenseKey(true); }
+    } catch (_) {}
+  });
 </script>
 </body>
 </html>
-
-
-
-
-
-
-
-
-
-
-
-
+```[cite: 10]
