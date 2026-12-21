@@ -280,7 +280,7 @@
     #toast { position: fixed; bottom: 26px; left: 50%; transform: translateX(-50%); background: #121c33; border: 1px solid var(--cyan); border-radius: 13px; padding: 12px 22px; font-size: 13.5px; opacity: 0; pointer-events: none; transition: opacity .25s; z-index: 9999; }
     #toast.show { opacity: 1; }
 
-    footer { position: relative; z-index: 1; border-top: 1px solid var(--border); padding: 34px 28px; max-width: 1260px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap: 16px; color: var(--muted); font-size: 13px; }
+    footer { position: relative; z-index: 1; border-top: 1px solid var(--border); padding: 34px 28px; max-width: 1260px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; color: var(--muted); font-size: 13px; }
     footer a { color: var(--muted); text-decoration: none; margin-left: 20px; }
 
     html[dir="rtl"] .ch-play { text-align: right; }
@@ -582,16 +582,25 @@
   </div>
 </section>
 
-<div id="buy-modal" style="display:none;position:fixed;inset:0;z-index:9998;background:rgba(4,7,17,0.82);backdrop-filter:blur(8px);align-items:center;justify-content:center;padding:16px;">
-  <div style="width:min(460px,100%);background:#0b1222;border:1px solid rgba(0,229,255,0.35);border-radius:22px;padding:24px;box-shadow:0 24px 60px rgba(0,0,0,0.7);">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+<div id="buy-modal" style="display:none;position:fixed;inset:0;z-index:9998;background:rgba(4,7,17,0.84);backdrop-filter:blur(8px);align-items:center;justify-content:center;padding:16px;">
+  <div style="width:min(460px,100%);background:#0b1222;border:1px solid rgba(0,229,255,0.35);border-radius:22px;padding:24px;box-shadow:0 24px 60px rgba(0,0,0,0.7);display:grid;gap:12px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
       <strong id="buy-modal-title" style="font-family:'Syne',sans-serif;font-size:19px;">Order your license</strong>
       <button type="button" class="btn-sm" onclick="closeBuyModal()">✕</button>
     </div>
-    <p id="buy-modal-sub" style="font-size:13.5px;color:var(--muted);margin-bottom:18px;"></p>
-    <div style="display:flex;flex-direction:column;gap:10px;">
+    <p id="buy-modal-sub" style="font-size:13.5px;color:var(--muted);"></p>
+    <div style="display:grid;gap:6px;">
+      <label for="buy-key-inp" style="font-size:12px;color:var(--muted);">TV Device Key (linked to QR or auto-generated):</label>
+      <div style="display:flex;gap:8px;">
+        <input class="input mono" id="buy-key-inp" readonly style="color:#ffb800;font-weight:700;" />
+        <button type="button" class="btn-sm" onclick="copyBuyKey()">Copy</button>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:10px;margin-top:4px;">
       <button type="button" class="btn-primary" style="width:100%;" onclick="payManual()">💬 Order via WhatsApp</button>
-      <a href="#support" class="btn-secondary" style="width:100%;" onclick="closeBuyModal()">View terms of use</a>
+      <p style="font-size:11.5px;color:var(--muted);text-align:center;">
+        Once activated in Admin, the app unlocks <b>automatically on TV</b> or paste this key.
+      </p>
     </div>
   </div>
 </div>
@@ -790,23 +799,61 @@
   }
 
   const CHECKOUT_PLANS = {
-    annual:   { label: 'Annual License (12 months)', price: '€9.99' },
-    lifetime: { label: 'Lifetime License (no expiry)', price: '€19.99' }
+    annual:   { label: 'Annual License (12 months)', price: '€9.99', amount: 9.99 },
+    lifetime: { label: 'Lifetime License (no expiry)', price: '€19.99', amount: 19.99 }
   };
   let selectedPlan = 'annual';
+
+  function generateRichKey() {
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    const seg = () => Array.from({ length: 4 }, () => chars[Math.floor(Math.random() * chars.length)]).join('');
+    return `RICH-${seg()}-${seg()}-${seg()}`;
+  }
+
+  async function recordSitePaymentIntent(key, plan, amountEur) {
+    try {
+      await fetch(`${SB_URL}/rest/v1/devices?on_conflict=device_key`, {
+        method: 'POST',
+        headers: { apikey: SB_ANON, Authorization: `Bearer ${SB_ANON}`, 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates,return=representation' },
+        body: JSON.stringify({ device_key: key, device_name: 'RICHPLAYR Web Order', country: 'MA', is_banned: false })
+      });
+      await fetch(`${SB_URL}/rest/v1/payments`, {
+        method: 'POST',
+        headers: { apikey: SB_ANON, Authorization: `Bearer ${SB_ANON}`, 'Content-Type': 'application/json', Prefer: 'return=representation' },
+        body: JSON.stringify({ reference: 'RICH-' + Date.now().toString(36).toUpperCase(), device_key: key, amount_eur: amountEur, status: 'pending' })
+      });
+    } catch (_) {}
+  }
 
   function openBuyModal(plan) {
     selectedPlan = CHECKOUT_PLANS[plan] ? plan : 'annual';
     const info = CHECKOUT_PLANS[selectedPlan];
+    const params = new URLSearchParams(window.location.search);
+    let key = (params.get('key') || document.getElementById('check-device-key')?.value || localStorage.getItem(STORAGE.key) || '').trim().toUpperCase();
+    if (!/^RICH-/.test(key)) key = generateRichKey();
+
+    try { localStorage.setItem(STORAGE.key, key); } catch (_) {}
+    const keyInp = document.getElementById('check-device-key');
+    if (keyInp) keyInp.value = key;
+    const modalKey = document.getElementById('buy-key-inp');
+    if (modalKey) modalKey.value = key;
+
     document.getElementById('buy-modal-title').textContent = info.label;
-    document.getElementById('buy-modal-sub').textContent =
-      `Price: ${info.price}. Click below to get payment instructions and your activation key.`;
+    document.getElementById('buy-modal-sub').textContent = `Price: ${info.price}. Complete payment, then the app unlocks automatically on TV (or copy the key).`;
     document.getElementById('buy-modal').style.display = 'flex';
+    recordSitePaymentIntent(key, selectedPlan, info.amount);
   }
   function closeBuyModal() { document.getElementById('buy-modal').style.display = 'none'; }
+  async function copyBuyKey() {
+    const k = document.getElementById('buy-key-inp')?.value || '';
+    if (!k) return;
+    try { await navigator.clipboard.writeText(k); toast('Key copied: ' + k); }
+    catch (_) { toast(k); }
+  }
   function payManual() {
     const info = CHECKOUT_PLANS[selectedPlan];
-    const msg = encodeURIComponent(`Hello, I would like to order: ${info.label} (${info.price}) for RICHPLAYR.`);
+    const key = document.getElementById('buy-key-inp')?.value || '';
+    const msg = encodeURIComponent(`Hello, I would like to order: ${info.label} (${info.price}) for RICHPLAYR. Key: ${key}`);
     window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${msg}`, '_blank', 'noopener,noreferrer');
   }
   function contactSupportWhatsApp() {
@@ -1113,9 +1160,23 @@
     setLanguage(savedLang);
     lockPlayer(true);
     restoreLastM3U();
+
     const params = new URLSearchParams(window.location.search);
-    const paidKey = params.get('license_key') || params.get('key');
-    if (paidKey) { verifyLicenseKey(false, paidKey); return; }
+    const scannedKey = (params.get('license_key') || params.get('key') || '').trim().toUpperCase();
+    const scannedPlan = params.get('plan');
+
+    if (scannedKey) {
+      const inp = document.getElementById('check-device-key');
+      if (inp) inp.value = scannedKey;
+      try { localStorage.setItem(STORAGE.key, scannedKey); } catch (_) {}
+    }
+
+    if (scannedPlan === 'lifetime' || scannedPlan === 'yearly' || scannedPlan === 'annual') {
+      openBuyModal(scannedPlan === 'lifetime' ? 'lifetime' : 'annual');
+      return;
+    }
+
+    if (scannedKey) { verifyLicenseKey(false, scannedKey); return; }
     try { const savedKey = localStorage.getItem(STORAGE.key); if (savedKey) verifyLicenseKey(true, savedKey); } catch (_) {}
   });
 </script>
