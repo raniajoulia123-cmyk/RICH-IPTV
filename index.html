@@ -304,8 +304,21 @@
     .exit-rot { display: none; position: fixed; top: 14px; right: 14px; z-index: 9995; }
     body.force-landscape .exit-rot { display: inline-flex; }
 
-    #toast { position: fixed; bottom: 26px; left: 50%; transform: translateX(-50%); background: #121c33; border: 1px solid var(--cyan); border-radius: 13px; padding: 12px 22px; font-size: 13.5px; opacity: 0; pointer-events: none; transition: opacity .25s; z-index: 9999; }
+    /* Toast au-dessus de la modale de paiement */
+    #toast { position: fixed; bottom: 26px; left: 50%; transform: translateX(-50%); background: #121c33; border: 1px solid var(--cyan); border-radius: 13px; padding: 12px 22px; font-size: 13.5px; opacity: 0; pointer-events: none; transition: opacity .25s; z-index: 10001; }
     #toast.show { opacity: 1; }
+
+    .welcome-error {
+      display: none;
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 12.5px;
+      background: rgba(255,61,129,0.16);
+      border: 1px solid rgba(255,61,129,0.45);
+      color: #ffa6c4;
+      word-break: break-word;
+    }
+    .welcome-error.show { display: block; }
 
     footer { position: relative; z-index: 1; border-top: 1px solid var(--border); padding: 34px 28px; max-width: 1260px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; color: var(--muted); font-size: 13px; }
     footer a { color: var(--muted); text-decoration: none; margin-left: 20px; }
@@ -653,6 +666,7 @@
         </div>
       </div>
     </div>
+    <div class="welcome-error" id="welcome-error"></div>
     <button type="button" id="welcome-pay-btn" class="btn-primary" style="width:100%;" onclick="startYouCanCheckout(event)">🔒 Proceed to secure payment</button>
     <button type="button" class="btn-secondary" style="width:100%;" onclick="switchWelcomeToManual()">💬 Order via WhatsApp instead</button>
   </div>
@@ -972,11 +986,27 @@
     } catch (_) {}
   }
 
+  function setWelcomeError(msg) {
+    const el = document.getElementById('welcome-error');
+    if (!el) return;
+    if (msg) {
+      el.textContent = msg;
+      el.classList.add('show');
+    } else {
+      el.textContent = '';
+      el.classList.remove('show');
+    }
+  }
+
   async function startYouCanCheckout(e) {
     if (e) e.preventDefault();
     const btn = document.getElementById('welcome-pay-btn');
     const key = (document.getElementById('welcome-key')?.textContent || '').trim().toUpperCase();
-    if (!/^RICH-/.test(key)) return toast('Invalid Device Key');
+    setWelcomeError('');
+    if (!/^RICH-/.test(key)) {
+      setWelcomeError('Invalid Device Key');
+      return toast('Invalid Device Key');
+    }
 
     const prevText = btn.textContent;
     btn.disabled = true;
@@ -984,18 +1014,29 @@
     try {
       const res = await fetch(YCP_CHECKOUT_FN, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          'apikey': SB_ANON,
+          'Authorization': `Bearer ${SB_ANON}`
+        },
         body: JSON.stringify({
           plan: selectedPlan,
           device_key: key,
           return_url: window.location.origin + window.location.pathname
         })
       });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok || !data?.url) throw new Error(data?.error || 'Checkout failed');
+      const rawText = await res.text();
+      let data = {};
+      try { data = JSON.parse(rawText); } catch (_) {}
+      if (!res.ok || !data?.url) {
+        const reason = data?.error || data?.message || rawText || `HTTP ${res.status}`;
+        throw new Error(reason);
+      }
       window.location.href = data.url;
     } catch (err) {
-      toast('Payment error: ' + (err?.message || 'try WhatsApp'));
+      const msg = 'Payment error: ' + (err?.message || 'try WhatsApp');
+      setWelcomeError(msg);
+      toast(msg);
       btn.disabled = false;
       btn.textContent = prevText;
     }
@@ -1006,6 +1047,7 @@
     const info = CHECKOUT_PLANS[selectedPlan];
     const key = resolveOrderKey();
 
+    setWelcomeError('');
     document.getElementById('welcome-plan').textContent = info.label;
     document.getElementById('welcome-price').textContent = info.price;
     document.getElementById('welcome-key').textContent = key;
@@ -1076,7 +1118,7 @@
   let playlists = [], favorites = sanitizeChannels(readJSON(STORAGE.fav, [])), historyItems = sanitizeChannels(readJSON(STORAGE.hist, []));
   let channels = [], visibleItems = [], currentChannel = null, currentIndex = -1;
 
-  const toast = (m) => { const t = document.getElementById('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(window.__tt); window.__tt = setTimeout(() => t.classList.remove('show'), 2500); };
+  const toast = (m) => { const t = document.getElementById('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(window.__tt); window.__tt = setTimeout(() => t.classList.remove('show'), 3200); };
   const setStatus = (txt, cls='') => { const b = document.getElementById('stream-status'); b.textContent = txt; b.className = 'status-badge' + (cls ? ' ' + cls : ''); const sp = document.getElementById('video-spinner'); if (sp) sp.classList.toggle('show', /load|retry|connect/i.test(txt)); };
   const setCodecBadge = (txt) => { const el = document.getElementById('stream-codec'); if (el) el.textContent = txt; };
   const saveStorage = () => { try { localStorage.setItem(STORAGE.pl, JSON.stringify(playlists)); localStorage.setItem(STORAGE.fav, JSON.stringify(favorites)); localStorage.setItem(STORAGE.hist, JSON.stringify(historyItems)); } catch (_) {} };
