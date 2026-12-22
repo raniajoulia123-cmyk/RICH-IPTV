@@ -178,22 +178,13 @@
     .ch-icon-box { width: 38px; height: 38px; border-radius: 50%; background: var(--grad-soft); display: flex; align-items: center; justify-content: center; font-size: 16px; border: 1px solid rgba(0,229,255,0.35); }
     .live-dot { font-size: 10px; font-weight: 800; color: #040711; background: var(--grad-gold); padding: 4px 11px; border-radius: 999px; }
 
-    /* VUE CONFIRMATION / CLÉ INTÉGRÉE */
-    #success-view {
-      display: none;
-      padding-top: 18px;
-      padding-bottom: 18px;
-    }
+    #success-view { display: none; padding-top: 18px; padding-bottom: 18px; }
     #success-view.active { display: block; }
     .success-box {
       background: linear-gradient(155deg, rgba(11, 18, 34, 0.96), rgba(7, 12, 24, 0.98));
       border: 1px solid rgba(34, 229, 132, 0.45);
-      border-radius: 26px;
-      padding: 28px;
-      box-shadow: var(--shadow);
-      display: grid;
-      gap: 14px;
-      text-align: center;
+      border-radius: 26px; padding: 28px; box-shadow: var(--shadow);
+      display: grid; gap: 14px; text-align: center;
     }
     .success-badge {
       width: 56px; height: 56px; margin: 0 auto; border-radius: 50%;
@@ -649,7 +640,7 @@
     </div>
     <h2 id="welcome-title" style="font-family:'Syne',sans-serif;font-size:22px;">Complete your license order</h2>
     <p style="font-size:13.5px;color:var(--muted);">
-      Your personal Device Key is reserved below. Click <strong>Proceed to secure payment</strong> to finish checkout. Once payment is confirmed, your key is activated for the app.
+      Your personal Device Key is reserved below. Click <strong>Proceed to secure payment</strong> to finish checkout via YouCan Pay. Once payment is confirmed, your key is activated automatically.
     </p>
     <div style="background:#040711;border:1px solid var(--border);border-radius:14px;padding:14px;display:grid;gap:8px;font-size:13.5px;">
       <div style="display:flex;justify-content:space-between;"><span style="color:var(--muted)">Plan</span><strong id="welcome-plan">—</strong></div>
@@ -662,7 +653,7 @@
         </div>
       </div>
     </div>
-    <a id="welcome-pay-btn" class="btn-primary" style="width:100%;" href="#" rel="noopener">🔒 Proceed to secure payment</a>
+    <button type="button" id="welcome-pay-btn" class="btn-primary" style="width:100%;" onclick="startYouCanCheckout(event)">🔒 Proceed to secure payment</button>
     <button type="button" class="btn-secondary" style="width:100%;" onclick="switchWelcomeToManual()">💬 Order via WhatsApp instead</button>
   </div>
 </div>
@@ -684,7 +675,7 @@
     <div style="display:flex;flex-direction:column;gap:10px;margin-top:4px;">
       <button type="button" class="btn-primary" style="width:100%;" onclick="payManual()">💬 Order via WhatsApp</button>
       <p style="font-size:11.5px;color:var(--muted);text-align:center;">
-        Once activated in Admin or via payment webhook, the app unlocks <b>automatically on TV</b> or paste this key.
+        Once activated in Admin or via YouCan Pay webhook, the app unlocks <b>automatically on TV</b> or paste this key.
       </p>
     </div>
   </div>
@@ -704,11 +695,8 @@
 <script>
   const SB_URL  = 'https://wpsuymaeqwgwogjcdmvg.supabase.co';
   const SB_ANON = 'sb_publishable_V_jNtRcP71YBzd3UIUtKNQ_uwbKXB8b';
+  const YCP_CHECKOUT_FN = `${SB_URL}/functions/v1/youcanpay-checkout`;
   const WHATSAPP_NUMBER = '212600000000';
-  const PAY_LINKS = {
-    annual:   'https://buy.stripe.com/VOTRE_LIEN_ANNUEL_9_99',
-    lifetime: 'https://buy.stripe.com/VOTRE_LIEN_A_VIE_19_99'
-  };
   const PUBLIC_PLAYLIST = { name: 'IPTV-org Public', url: 'https://iptv-org.github.io/iptv/index.m3u' };
   const STORAGE = {
     key: 'rich_iptv_device_key',
@@ -902,7 +890,15 @@
 
   function resolveOrderKey() {
     const params = new URLSearchParams(window.location.search);
-    let key = (params.get('license_key') || params.get('key') || params.get('client_reference_id') || document.getElementById('check-device-key')?.value || localStorage.getItem(STORAGE.key) || '').trim().toUpperCase();
+    let key = (
+      params.get('license_key') ||
+      params.get('key') ||
+      params.get('order_id') ||
+      params.get('client_reference_id') ||
+      document.getElementById('check-device-key')?.value ||
+      localStorage.getItem(STORAGE.key) ||
+      ''
+    ).trim().toUpperCase();
     if (!/^RICH-/.test(key)) key = generateRichKey();
     try { localStorage.setItem(STORAGE.key, key); } catch (_) {}
     const keyInp = document.getElementById('check-device-key');
@@ -961,12 +957,6 @@
     catch (_) { toast(k); }
   }
 
-  function buildPaymentUrl(plan, key) {
-    const base = PAY_LINKS[plan] || PAY_LINKS.annual;
-    const sep = base.includes('?') ? '&' : '?';
-    return `${base}${sep}client_reference_id=${encodeURIComponent(key)}`;
-  }
-
   async function recordSitePaymentIntent(key, plan, amountEur) {
     try {
       await fetch(`${SB_URL}/rest/v1/devices?on_conflict=device_key`, {
@@ -982,6 +972,35 @@
     } catch (_) {}
   }
 
+  async function startYouCanCheckout(e) {
+    if (e) e.preventDefault();
+    const btn = document.getElementById('welcome-pay-btn');
+    const key = (document.getElementById('welcome-key')?.textContent || '').trim().toUpperCase();
+    if (!/^RICH-/.test(key)) return toast('Invalid Device Key');
+
+    const prevText = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = 'Connecting to YouCan Pay...';
+    try {
+      const res = await fetch(YCP_CHECKOUT_FN, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          plan: selectedPlan,
+          device_key: key,
+          return_url: window.location.origin + window.location.pathname
+        })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data?.url) throw new Error(data?.error || 'Checkout failed');
+      window.location.href = data.url;
+    } catch (err) {
+      toast('Payment error: ' + (err?.message || 'try WhatsApp'));
+      btn.disabled = false;
+      btn.textContent = prevText;
+    }
+  }
+
   function openWelcomeModal(plan) {
     selectedPlan = CHECKOUT_PLANS[plan] ? plan : 'annual';
     const info = CHECKOUT_PLANS[selectedPlan];
@@ -990,7 +1009,10 @@
     document.getElementById('welcome-plan').textContent = info.label;
     document.getElementById('welcome-price').textContent = info.price;
     document.getElementById('welcome-key').textContent = key;
-    document.getElementById('welcome-pay-btn').href = buildPaymentUrl(selectedPlan, key);
+    const payBtn = document.getElementById('welcome-pay-btn');
+    payBtn.disabled = false;
+    payBtn.textContent = '🔒 Proceed to secure payment';
+
     document.getElementById('welcome-modal').style.display = 'flex';
     recordSitePaymentIntent(key, selectedPlan, info.amount);
   }
@@ -1344,9 +1366,21 @@
     restoreLastM3U();
 
     const params = new URLSearchParams(window.location.search);
-    const scannedKey = (params.get('license_key') || params.get('key') || params.get('client_reference_id') || '').trim().toUpperCase();
+    const scannedKey = (
+      params.get('license_key') ||
+      params.get('key') ||
+      params.get('order_id') ||
+      params.get('client_reference_id') ||
+      ''
+    ).trim().toUpperCase();
     const scannedPlan = params.get('plan');
-    const wantsSuccess = params.get('success') === '1' || params.get('paid') === '1' || params.has('session_id') || location.hash === '#success';
+    const wantsSuccess =
+      params.get('success') === '1' ||
+      params.get('paid') === '1' ||
+      params.get('status') === 'paid' ||
+      params.has('transaction_id') ||
+      params.has('session_id') ||
+      location.hash === '#success';
 
     if (scannedKey) {
       const inp = document.getElementById('check-device-key');
@@ -1358,7 +1392,10 @@
     if (wantsSuccess) {
       toggleSuccessView(true);
       const timer = setInterval(async () => {
-        if (await checkSuccessLicense()) clearInterval(timer);
+        if (await checkSuccessLicense()) {
+          clearInterval(timer);
+          if (scannedKey) verifyLicenseKey(true, scannedKey);
+        }
       }, 4000);
       return;
     }
