@@ -1,4 +1,4 @@
-  <!DOCTYPE html>
+ <!DOCTYPE html>
 <html lang="en" dir="ltr">
 <head>
   <meta charset="UTF-8" />
@@ -178,6 +178,42 @@
     .ch-icon-box { width: 38px; height: 38px; border-radius: 50%; background: var(--grad-soft); display: flex; align-items: center; justify-content: center; font-size: 16px; border: 1px solid rgba(0,229,255,0.35); }
     .live-dot { font-size: 10px; font-weight: 800; color: #040711; background: var(--grad-gold); padding: 4px 11px; border-radius: 999px; }
 
+    /* VUE CONFIRMATION / CLÉ INTÉGRÉE */
+    #success-view {
+      display: none;
+      padding-top: 18px;
+      padding-bottom: 18px;
+    }
+    #success-view.active { display: block; }
+    .success-box {
+      background: linear-gradient(155deg, rgba(11, 18, 34, 0.96), rgba(7, 12, 24, 0.98));
+      border: 1px solid rgba(34, 229, 132, 0.45);
+      border-radius: 26px;
+      padding: 28px;
+      box-shadow: var(--shadow);
+      display: grid;
+      gap: 14px;
+      text-align: center;
+    }
+    .success-badge {
+      width: 56px; height: 56px; margin: 0 auto; border-radius: 50%;
+      background: rgba(34, 229, 132, 0.16); border: 1px solid rgba(34, 229, 132, 0.45);
+      color: var(--green); display: grid; place-items: center; font-size: 26px; font-weight: 900;
+    }
+    .success-key-box {
+      background: #040711; border: 1px dashed rgba(255, 184, 0, 0.55);
+      border-radius: 16px; padding: 16px; display: grid; gap: 6px;
+    }
+    .success-key-val { font-size: clamp(18px, 3vw, 24px); font-weight: 700; color: var(--gold); word-break: break-all; letter-spacing: 1px; }
+    .success-status {
+      font-size: 13px; padding: 9px 14px; border-radius: 12px;
+      background: rgba(255, 184, 0, 0.12); border: 1px solid rgba(255, 184, 0, 0.32); color: var(--gold);
+    }
+    .success-status.active {
+      background: rgba(34, 229, 132, 0.14); border-color: rgba(34, 229, 132, 0.4); color: #8effc8;
+    }
+    .success-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+
     #activation { padding-top: 24px; padding-bottom: 50px; }
     .license-box { background: var(--surface); backdrop-filter: blur(18px); border: 1px solid rgba(0,229,255,0.32); border-radius: 26px; padding: 30px; box-shadow: var(--shadow); }
     .section-label { font-size: 11.5px; font-weight: 700; letter-spacing: 1.8px; color: var(--cyan); text-transform: uppercase; margin-bottom: 8px; }
@@ -297,7 +333,7 @@
     }
     @media (max-width: 960px) and (orientation: landscape) {
       nav { height: 48px; padding: 0 14px; }
-      .nav-links, .nav-cta, #hero, #download, #features, #pricing, #support, footer, .orbit-stage, .floating-paybar { display: none; }
+      .nav-links, .nav-cta, #hero, #download, #features, #pricing, #support, footer, .orbit-stage, .floating-paybar, #success-view { display: none; }
       section { padding: 54px 12px 14px; max-width: 100%; }
       .player-layout { grid-template-columns: minmax(0, 1.42fr) minmax(240px, 0.85fr); gap: 10px; }
       .video-wrap { max-height: 68vh; }
@@ -316,12 +352,13 @@
 <button type="button" class="btn-sm grad exit-rot" onclick="exitHorizontal()">✕ Exit</button>
 
 <nav>
-  <a href="#" class="nav-logo"><div class="nav-logo-icon"><span>▶</span></div>RICHPLAYR</a>
+  <a href="#" class="nav-logo" onclick="toggleSuccessView(false)"><div class="nav-logo-icon"><span>▶</span></div>RICHPLAYR</a>
   <div class="nav-links">
-    <a href="#activation">Web Player</a>
-    <a href="#download">Android APK</a>
-    <a href="#pricing">Licenses</a>
-    <a href="#support">Support & Terms</a>
+    <a href="#activation" onclick="toggleSuccessView(false)">Web Player</a>
+    <a href="#download" onclick="toggleSuccessView(false)">Android APK</a>
+    <a href="#pricing" onclick="toggleSuccessView(false)">Licenses</a>
+    <a href="#support" onclick="toggleSuccessView(false)">Support & Terms</a>
+    <a href="#success" onclick="toggleSuccessView(true)">My Key</a>
     <a href="admin.html">Admin</a>
   </div>
   <div class="nav-right">
@@ -337,7 +374,7 @@
       </select>
     </div>
     <span class="nav-pill" id="nav-lic-pill">License: locked</span>
-    <a href="#activation" class="nav-cta">Activate</a>
+    <a href="#activation" class="nav-cta" onclick="toggleSuccessView(false)">Activate</a>
   </div>
 </nav>
 
@@ -360,6 +397,27 @@
   </div>
   <button type="button" class="pay-float-close" onclick="dismissPaybar()" title="Hide">✕</button>
 </div>
+
+<!-- VUE CONFIRMATION / CLÉ INTÉGRÉE -->
+<section id="success-view" aria-label="Payment confirmation">
+  <div class="success-box">
+    <div class="success-badge">✓</div>
+    <h2 style="font-family:'Syne',sans-serif;font-size:26px;">Payment confirmed</h2>
+    <p style="color:var(--muted);font-size:14px;">
+      Copy your unique <strong>RICHPLAYR</strong> Device Key below to activate your TV, Android APK, or Web player.
+    </p>
+    <div class="success-key-box">
+      <span style="font-size:11.5px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);">Your Device Key</span>
+      <span class="success-key-val mono" id="success-key-val">RICH-XXXX-XXXX-XXXX</span>
+    </div>
+    <div class="success-status" id="success-status">Checking activation status…</div>
+    <div class="success-actions">
+      <button type="button" class="btn-primary" id="success-copy-btn" onclick="copySuccessKey()">Copy my key</button>
+      <a class="btn-secondary" id="success-open-app" href="index.html">Open RICHPLAYR →</a>
+      <button type="button" class="btn-sm" onclick="toggleSuccessView(false)">Back to site</button>
+    </div>
+  </div>
+</section>
 
 <div id="hero">
   <div class="hero-grid">
@@ -635,9 +693,10 @@
 <footer>
   <div>© 2026 <strong>RICHPLAYR</strong> · Media player only (no content provided).</div>
   <div>
-    <a href="#activation">License</a>
-    <a href="#download">Android APK</a>
-    <a href="#support">Support & Terms</a>
+    <a href="#activation" onclick="toggleSuccessView(false)">License</a>
+    <a href="#download" onclick="toggleSuccessView(false)">Android APK</a>
+    <a href="#support" onclick="toggleSuccessView(false)">Support & Terms</a>
+    <a href="#success" onclick="toggleSuccessView(true)">My Key</a>
     <a href="admin.html">Admin</a>
   </div>
 </footer>
@@ -843,12 +902,63 @@
 
   function resolveOrderKey() {
     const params = new URLSearchParams(window.location.search);
-    let key = (params.get('license_key') || params.get('key') || document.getElementById('check-device-key')?.value || localStorage.getItem(STORAGE.key) || '').trim().toUpperCase();
+    let key = (params.get('license_key') || params.get('key') || params.get('client_reference_id') || document.getElementById('check-device-key')?.value || localStorage.getItem(STORAGE.key) || '').trim().toUpperCase();
     if (!/^RICH-/.test(key)) key = generateRichKey();
     try { localStorage.setItem(STORAGE.key, key); } catch (_) {}
     const keyInp = document.getElementById('check-device-key');
     if (keyInp) keyInp.value = key;
+    syncSuccessKeyUI(key);
     return key;
+  }
+
+  function syncSuccessKeyUI(key) {
+    const k = String(key || '').trim().toUpperCase();
+    const valEl = document.getElementById('success-key-val');
+    const openEl = document.getElementById('success-open-app');
+    if (valEl) valEl.textContent = k || 'RICH-XXXX-XXXX-XXXX';
+    if (openEl) openEl.href = k ? `index.html?key=${encodeURIComponent(k)}` : 'index.html';
+  }
+
+  async function checkSuccessLicense() {
+    const key = (document.getElementById('success-key-val')?.textContent || '').trim().toUpperCase();
+    const statusEl = document.getElementById('success-status');
+    if (!statusEl || !/^RICH-/.test(key)) return false;
+    try {
+      const r = await fetch(`${SB_URL}/rest/v1/licenses?device_key=eq.${encodeURIComponent(key)}&select=status,expires_at&limit=1`, {
+        headers: { apikey: SB_ANON, Authorization: `Bearer ${SB_ANON}` }
+      });
+      const rows = await r.json();
+      const lic = Array.isArray(rows) && rows[0];
+      if (lic && lic.status === 'active') {
+        const exp = lic.expires_at ? new Date(lic.expires_at).toLocaleDateString('en-US') : 'Lifetime';
+        statusEl.className = 'success-status active';
+        statusEl.textContent = `✓ License active (Expires: ${exp})`;
+        return true;
+      }
+      statusEl.className = 'success-status';
+      statusEl.textContent = 'Waiting for automatic activation… (TV unlocks automatically once active)';
+    } catch (_) {
+      statusEl.textContent = 'Unable to check status right now.';
+    }
+    return false;
+  }
+
+  function toggleSuccessView(show) {
+    const sec = document.getElementById('success-view');
+    if (!sec) return;
+    sec.classList.toggle('active', Boolean(show));
+    if (show) {
+      resolveOrderKey();
+      checkSuccessLicense();
+      sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }
+
+  async function copySuccessKey() {
+    const k = (document.getElementById('success-key-val')?.textContent || '').trim();
+    if (!k || k === 'RICH-XXXX-XXXX-XXXX') return;
+    try { await navigator.clipboard.writeText(k); toast('Key copied: ' + k); }
+    catch (_) { toast(k); }
   }
 
   function buildPaymentUrl(plan, key) {
@@ -1011,6 +1121,7 @@
       if (!valid) { lockPlayer(true); out.className='license-result bad'; out.textContent='✗ Invalid, expired, or revoked key.'; return; }
 
       input.value = key;
+      syncSuccessKeyUI(key);
       try { localStorage.setItem(STORAGE.key, key); } catch (_) {}
       const expLabel = lic.expires_at ? new Date(lic.expires_at).toLocaleDateString('en-US') : 'Lifetime';
       out.className='license-result ok'; out.textContent=`✓ Active license (${lic.plan}) — Exp: ${expLabel}.`;
@@ -1233,13 +1344,23 @@
     restoreLastM3U();
 
     const params = new URLSearchParams(window.location.search);
-    const scannedKey = (params.get('license_key') || params.get('key') || '').trim().toUpperCase();
+    const scannedKey = (params.get('license_key') || params.get('key') || params.get('client_reference_id') || '').trim().toUpperCase();
     const scannedPlan = params.get('plan');
+    const wantsSuccess = params.get('success') === '1' || params.get('paid') === '1' || params.has('session_id') || location.hash === '#success';
 
     if (scannedKey) {
       const inp = document.getElementById('check-device-key');
       if (inp) inp.value = scannedKey;
       try { localStorage.setItem(STORAGE.key, scannedKey); } catch (_) {}
+      syncSuccessKeyUI(scannedKey);
+    }
+
+    if (wantsSuccess) {
+      toggleSuccessView(true);
+      const timer = setInterval(async () => {
+        if (await checkSuccessLicense()) clearInterval(timer);
+      }, 4000);
+      return;
     }
 
     if (scannedPlan === 'lifetime' || scannedPlan === 'yearly' || scannedPlan === 'annual') {
