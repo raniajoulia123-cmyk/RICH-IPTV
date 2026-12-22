@@ -1,4 +1,4 @@
- <!DOCTYPE html>
+  <!DOCTYPE html>
 <html lang="en" dir="ltr">
 <head>
   <meta charset="UTF-8" />
@@ -343,14 +343,14 @@
 
 <div class="floating-paybar" id="floating-paybar" role="region" aria-label="License offers">
   <div class="pay-float-cards">
-    <button type="button" class="pay-float-card" onclick="openBuyModal('annual')">
+    <button type="button" class="pay-float-card" onclick="openWelcomeModal('annual')">
       <div style="text-align:left">
         <span class="pay-float-title">Annual License</span>
         <span class="pay-float-sub">1 Device Key · Web & APK</span>
       </div>
       <span class="pay-float-price">€9.99</span>
     </button>
-    <button type="button" class="pay-float-card vip" onclick="openBuyModal('lifetime')">
+    <button type="button" class="pay-float-card vip" onclick="openWelcomeModal('lifetime')">
       <div style="text-align:left">
         <span class="pay-float-title">Lifetime License ★</span>
         <span class="pay-float-sub">No expiration · Cloud Sync</span>
@@ -539,14 +539,14 @@
       <div class="price-tag">€9.99 <span>/ year</span></div>
       <p style="font-size:13.5px;color:var(--muted)">Great for using the player on Web & Android.</p>
       <ul class="price-list"><li>1 active Device Key (Web & APK)</li><li>Xtream Codes, M3U Link & public list</li><li>Favorites, history & fast search</li><li>Updates included for 12 months</li></ul>
-      <button type="button" class="btn-secondary" onclick="openBuyModal('annual')">Order annual key</button>
+      <button type="button" class="btn-secondary" onclick="openWelcomeModal('annual')">Order annual key</button>
     </div>
     <div class="price-card featured">
       <div class="section-label" style="color:var(--gold)">Best Value · Lifetime</div>
       <div class="price-tag">€19.99 <span>/ once</span></div>
       <p style="font-size:13.5px;color:#dbe7ff">Pay once, enjoy the player with no renewal.</p>
       <ul class="price-list"><li>Permanent activation with no expiry</li><li>Cloud sync & Admin playlists</li><li>Priority support & future features</li><li>Web, Mobile & Android APK compatible</li></ul>
-      <button type="button" class="btn-primary" onclick="openBuyModal('lifetime')">Order Lifetime license</button>
+      <button type="button" class="btn-primary" onclick="openWelcomeModal('lifetime')">Order Lifetime license</button>
     </div>
   </div>
 </section>
@@ -582,6 +582,33 @@
   </div>
 </section>
 
+<!-- PAGE DE BIENVENUE AVANT PAIEMENT -->
+<div id="welcome-modal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(4,7,17,0.88);backdrop-filter:blur(10px);align-items:center;justify-content:center;padding:16px;">
+  <div style="width:min(480px,100%);background:#0b1222;border:1px solid rgba(0,229,255,0.42);border-radius:24px;padding:26px;box-shadow:0 24px 60px rgba(0,0,0,0.75);display:grid;gap:14px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <span class="badge-top" style="margin:0"><span class="dot"></span> Welcome to RICHPLAYR</span>
+      <button type="button" class="btn-sm" onclick="closeWelcomeModal()">✕</button>
+    </div>
+    <h2 id="welcome-title" style="font-family:'Syne',sans-serif;font-size:22px;">Complete your license order</h2>
+    <p style="font-size:13.5px;color:var(--muted);">
+      Your personal Device Key is reserved below. Click <strong>Proceed to secure payment</strong> to finish checkout. Once payment is confirmed, your key is activated for the app.
+    </p>
+    <div style="background:#040711;border:1px solid var(--border);border-radius:14px;padding:14px;display:grid;gap:8px;font-size:13.5px;">
+      <div style="display:flex;justify-content:space-between;"><span style="color:var(--muted)">Plan</span><strong id="welcome-plan">—</strong></div>
+      <div style="display:flex;justify-content:space-between;"><span style="color:var(--muted)">Amount</span><strong id="welcome-price" style="color:var(--cyan)">—</strong></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <span style="color:var(--muted)">Your key</span>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <strong id="welcome-key" class="mono" style="color:var(--gold)">—</strong>
+          <button type="button" class="btn-sm" onclick="copyWelcomeKey()">Copy</button>
+        </div>
+      </div>
+    </div>
+    <a id="welcome-pay-btn" class="btn-primary" style="width:100%;" href="#" rel="noopener">🔒 Proceed to secure payment</a>
+    <button type="button" class="btn-secondary" style="width:100%;" onclick="switchWelcomeToManual()">💬 Order via WhatsApp instead</button>
+  </div>
+</div>
+
 <div id="buy-modal" style="display:none;position:fixed;inset:0;z-index:9998;background:rgba(4,7,17,0.84);backdrop-filter:blur(8px);align-items:center;justify-content:center;padding:16px;">
   <div style="width:min(460px,100%);background:#0b1222;border:1px solid rgba(0,229,255,0.35);border-radius:22px;padding:24px;box-shadow:0 24px 60px rgba(0,0,0,0.7);display:grid;gap:12px;">
     <div style="display:flex;justify-content:space-between;align-items:center;">
@@ -590,7 +617,7 @@
     </div>
     <p id="buy-modal-sub" style="font-size:13.5px;color:var(--muted);"></p>
     <div style="display:grid;gap:6px;">
-      <label for="buy-key-inp" style="font-size:12px;color:var(--muted);">TV Device Key (linked to QR or auto-generated):</label>
+      <label for="buy-key-inp" style="font-size:12px;color:var(--muted);">Device Key (linked to your account):</label>
       <div style="display:flex;gap:8px;">
         <input class="input mono" id="buy-key-inp" readonly style="color:#ffb800;font-weight:700;" />
         <button type="button" class="btn-sm" onclick="copyBuyKey()">Copy</button>
@@ -599,7 +626,7 @@
     <div style="display:flex;flex-direction:column;gap:10px;margin-top:4px;">
       <button type="button" class="btn-primary" style="width:100%;" onclick="payManual()">💬 Order via WhatsApp</button>
       <p style="font-size:11.5px;color:var(--muted);text-align:center;">
-        Once activated in Admin, the app unlocks <b>automatically on TV</b> or paste this key.
+        Once activated in Admin or via payment webhook, the app unlocks <b>automatically on TV</b> or paste this key.
       </p>
     </div>
   </div>
@@ -619,6 +646,10 @@
   const SB_URL  = 'https://wpsuymaeqwgwogjcdmvg.supabase.co';
   const SB_ANON = 'sb_publishable_V_jNtRcP71YBzd3UIUtKNQ_uwbKXB8b';
   const WHATSAPP_NUMBER = '212600000000';
+  const PAY_LINKS = {
+    annual:   'https://buy.stripe.com/VOTRE_LIEN_ANNUEL_9_99',
+    lifetime: 'https://buy.stripe.com/VOTRE_LIEN_A_VIE_19_99'
+  };
   const PUBLIC_PLAYLIST = { name: 'IPTV-org Public', url: 'https://iptv-org.github.io/iptv/index.m3u' };
   const STORAGE = {
     key: 'rich_iptv_device_key',
@@ -810,6 +841,22 @@
     return `RICH-${seg()}-${seg()}-${seg()}`;
   }
 
+  function resolveOrderKey() {
+    const params = new URLSearchParams(window.location.search);
+    let key = (params.get('license_key') || params.get('key') || document.getElementById('check-device-key')?.value || localStorage.getItem(STORAGE.key) || '').trim().toUpperCase();
+    if (!/^RICH-/.test(key)) key = generateRichKey();
+    try { localStorage.setItem(STORAGE.key, key); } catch (_) {}
+    const keyInp = document.getElementById('check-device-key');
+    if (keyInp) keyInp.value = key;
+    return key;
+  }
+
+  function buildPaymentUrl(plan, key) {
+    const base = PAY_LINKS[plan] || PAY_LINKS.annual;
+    const sep = base.includes('?') ? '&' : '?';
+    return `${base}${sep}client_reference_id=${encodeURIComponent(key)}`;
+  }
+
   async function recordSitePaymentIntent(key, plan, amountEur) {
     try {
       await fetch(`${SB_URL}/rest/v1/devices?on_conflict=device_key`, {
@@ -825,21 +872,45 @@
     } catch (_) {}
   }
 
+  function openWelcomeModal(plan) {
+    selectedPlan = CHECKOUT_PLANS[plan] ? plan : 'annual';
+    const info = CHECKOUT_PLANS[selectedPlan];
+    const key = resolveOrderKey();
+
+    document.getElementById('welcome-plan').textContent = info.label;
+    document.getElementById('welcome-price').textContent = info.price;
+    document.getElementById('welcome-key').textContent = key;
+    document.getElementById('welcome-pay-btn').href = buildPaymentUrl(selectedPlan, key);
+    document.getElementById('welcome-modal').style.display = 'flex';
+    recordSitePaymentIntent(key, selectedPlan, info.amount);
+  }
+
+  function closeWelcomeModal() {
+    document.getElementById('welcome-modal').style.display = 'none';
+  }
+
+  async function copyWelcomeKey() {
+    const k = document.getElementById('welcome-key')?.textContent || '';
+    if (!k || k === '—') return;
+    try { await navigator.clipboard.writeText(k); toast('Key copied: ' + k); }
+    catch (_) { toast(k); }
+  }
+
+  function switchWelcomeToManual() {
+    closeWelcomeModal();
+    openBuyModal(selectedPlan);
+  }
+
   function openBuyModal(plan) {
     selectedPlan = CHECKOUT_PLANS[plan] ? plan : 'annual';
     const info = CHECKOUT_PLANS[selectedPlan];
-    const params = new URLSearchParams(window.location.search);
-    let key = (params.get('key') || document.getElementById('check-device-key')?.value || localStorage.getItem(STORAGE.key) || '').trim().toUpperCase();
-    if (!/^RICH-/.test(key)) key = generateRichKey();
+    const key = resolveOrderKey();
 
-    try { localStorage.setItem(STORAGE.key, key); } catch (_) {}
-    const keyInp = document.getElementById('check-device-key');
-    if (keyInp) keyInp.value = key;
     const modalKey = document.getElementById('buy-key-inp');
     if (modalKey) modalKey.value = key;
 
     document.getElementById('buy-modal-title').textContent = info.label;
-    document.getElementById('buy-modal-sub').textContent = `Price: ${info.price}. Complete payment, then the app unlocks automatically on TV (or copy the key).`;
+    document.getElementById('buy-modal-sub').textContent = `Price: ${info.price}. Complete payment, then the app unlocks automatically once your key is activated.`;
     document.getElementById('buy-modal').style.display = 'flex';
     recordSitePaymentIntent(key, selectedPlan, info.amount);
   }
@@ -1172,7 +1243,7 @@
     }
 
     if (scannedPlan === 'lifetime' || scannedPlan === 'yearly' || scannedPlan === 'annual') {
-      openBuyModal(scannedPlan === 'lifetime' ? 'lifetime' : 'annual');
+      openWelcomeModal(scannedPlan === 'lifetime' ? 'lifetime' : 'annual');
       return;
     }
 
